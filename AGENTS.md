@@ -10,20 +10,15 @@ Argo CD App-of-Apps is the main integration path. It assembles shared charts, pr
 
 ## Repository map
 
-```text
-consuming repository
-└─ helm-charts [you are here] — shared Kubernetes charts and Argo CD App-of-Apps templates
-```
+Start here, then load the affected scope. Read [chart rules](charts/AGENTS.md) before the relevant child guide when changing anything under `charts/`. Resolve chart dependencies and revisions from the caller.
 
-Start here even from a nested directory. Resolve the relevant dependency refs, then load only the module instructions for the task. Follow the map and read applicable `AGENTS.md` files from parent to child. For a change across modules, read each affected scope.
-
-| Task | Context to load |
-|---|---|
-| Change a Helm chart or stack, including the Argo CD controller in `charts/argocd/` | [Chart rules](charts/AGENTS.md) |
-| Change the root Application or how the consumer's `envs.yaml` selects environments | [`environments`](charts/environments/AGENTS.md) |
-| Change an environment's child Applications, values, or CRD routing in `env.yaml` | [`environment`](charts/environment/AGENTS.md) |
-| Change workload composition in `common` or reusable helpers in `core` | [Workloads and helpers](charts/chart_deps/app/AGENTS.md) |
-| Update a vendored upstream CRD | [CRD sources](crds/AGENTS.md) |
+| Path | Inputs | Outputs and consumers | Where to read next |
+|---|---|---|---|
+| `charts/environments/` | Product `envs.yaml` and tfvars when enabled | Root or per-environment Argo CD Applications. Per-environment Applications select `charts/environment/` and pass environment values. | [Environment selection](charts/environments/AGENTS.md) |
+| `charts/environment/` | Environment globals, `env.yaml`, and `envApps` when supplied | Child Applications that select charts, CRDs, or manifests for Argo CD | [Child Applications](charts/environment/AGENTS.md) |
+| `charts/` service and infrastructure charts | Chart values and dependencies declared in `Chart.yaml` | Kubernetes manifests when rendered independently or by Argo CD. This includes the controller chart at `charts/argocd/`. | [Chart rules](charts/AGENTS.md), then the affected chart's README, values, and templates |
+| `charts/chart_deps/app/` | Workload values and helper arguments | The `common/` chart renders workload resources. The `core/` library supplies helpers to `common/` and other charts. | [Workload and helper context](charts/chart_deps/app/AGENTS.md) |
+| `crds/` | Operator sources at pinned upstream versions | Vendored CRD manifests selected by the environment's CRD Application | [CRD sources](crds/AGENTS.md) |
 
 ## Local rules
 
