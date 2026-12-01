@@ -2,7 +2,7 @@
 
 ## Shared Rod context
 
-Before repository work, read the shared [AGENTS.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/AGENTS.md), [map.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/map.md), and [repositories.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/repositories.md) on the temporary `rod-docs` branch `docs/rep-7-context-map`. Use a local copy only after verifying the linked ref. Report inaccessible required instructions and pause work that depends on them. Look for applicable shared skills at the same ref.
+Before repository work, read the [shared rules](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/shared-rules.md), [map.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/map.md), and [repositories.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/repositories.md) on the temporary `rod-docs` branch `docs/rep-7-context-map`. Use a local copy only after verifying the linked ref. Report inaccessible required instructions and pause work that depends on them. Look for applicable shared skills at the same ref.
 
 ## Purpose
 
@@ -11,7 +11,7 @@ Argo CD App-of-Apps is the main integration path. It assembles shared charts, pr
 ## Repository map
 
 ```text
-rod / consuming repository
+consuming repository
 └─ helm-charts [you are here] — shared Kubernetes charts and Argo CD App-of-Apps templates
 ```
 
