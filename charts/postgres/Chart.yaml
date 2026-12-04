@@ -18,3 +18,7 @@ dependencies:
     repository: file://../chart_deps/app/common/
     alias: pgadmin
     condition: pgadmin.enabled
+  - name: vedro
+    version: 0.2.3
+    repository: oci://ghcr.io/svetoch-dev/charts
+    condition: global.postgres.vedro.enabled

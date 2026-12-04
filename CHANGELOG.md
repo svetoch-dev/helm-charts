@@ -7,7 +7,6 @@ BreakingChanges:
   * self made chart with new interface
   * by default uses [vedro](https://github.com/svetoch-dev/vedro) to create buckets and manage credentials
 * `loki`:
-  * switch and upgrade upstream chart 6.51.0 -> grafana-community 21.4.1 (Loki 3.7.10), pulled from `oci://ghcr.io/grafana-community/helm-charts`.
   * by default uses [vedro](https://github.com/svetoch-dev/vedro) to create buckets and manage credentials
   * bucket naming changed from `<company.name>-loki-<env.short_name>` to `<company.name>-loki-<env.cloud_short_name>` 
 * `rabbitmq`:
@@ -15,6 +14,19 @@ BreakingChanges:
   * label existing Messaging Topology Operator credentials Secrets before upgrading from 1.18.2 to 1.20.6. See the [upgrade guide](UPGRADING.md#rabbitmq-messaging-topology-operator-secret-labels).
 
 Features:
+* `fluent`:
+  * set the operator's containerd log path `CONTAINER_LOG_PATH=/var/log/containers`.
+* `grafana`:
+  * add new `RMQ` panel `Quorum Queue Members per Queue`.
+* `prometheus`:
+  * authenticate the kubelet ServiceMonitor with the Prometheus pod's rotating ServiceAccount token through a ScrapeClass.
+* `environment`: mount the infrastructure SSH Secret at `/home/runner/.ssh` for `gha-runner-app` workflows.
+* `chart_deps/app/common`: support ConfigMaps, PodDisruptionBudgets, NetworkPolicies, and explicit workload selectors and PVC names.
+* `chart_deps/app/core`: support StatefulSet service identity and update settings, and templated YAML argument lists + envFrom support for podTemplate
+
+Enhancements:
+* `loki`:
+  * switch and upgrade upstream chart 6.51.0 -> grafana-community 21.4.1 (Loki 3.7.10), pulled from `oci://ghcr.io/grafana-community/helm-charts`.
 * `fluent`:
   * update Fluent Operator v3.5.0 -> v3.11.0.
   * update FluentBit v4.2.0 -> v5.2.0 and pin sha.
@@ -46,9 +58,7 @@ Features:
 * `grafana`:
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
   * update Grafana image 12.4.13 -> 12.4.15.
-  * add new `RMQ` panel `Quorum Queue Members per Queue`.
 * `prometheus`:
-  * authenticate the kubelet ServiceMonitor with the Prometheus pod's rotating ServiceAccount token through a ScrapeClass.
   * migrate Prometheus Community charts to `oci://ghcr.io/prometheus-community/charts`.
   * update `kube-prometheus-stack` 85.2.0 -> 93.5.0 and Prometheus Operator CRDs v0.91.0 -> v0.95.2.
   * update exporter charts: PostgreSQL 8.0.0 -> 8.3.0, Blackbox 11.10.0 -> 11.21.3, Node 4.55.0 -> 5.1.0, and Stackdriver 4.12.2 -> 5.2.2.
@@ -64,8 +74,8 @@ Features:
   * update Cluster Operator 2.19.0 -> 2.23.3, Messaging Topology Operator 1.18.2 -> 1.20.6, and credential updater 1.0.10 -> 1.0.19.
   * replace Bitnami image defaults in the operator dependency with official RabbitMQ images.
   * replace CRDs from Bitnami chart 4.4.37 with upstream Cluster Operator v2.23.3 and Messaging Topology Operator v1.20.6 CRDs; download directly from the upstream operator repositories.
-* `chart_deps/app/common`: support ConfigMaps, PodDisruptionBudgets, NetworkPolicies, and explicit workload selectors and PVC names.
-* `chart_deps/app/core`: support StatefulSet service identity and update settings, and templated YAML argument lists + envFrom support for podTemplate
+* `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
+* `postgres`: optionally provision GCS buckets for WAL and logical backups with Vedro chart 0.2.3.
 
 Fixes:
 * `rabbitmq`:
