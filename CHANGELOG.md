@@ -76,7 +76,7 @@ Enhancements:
   * replace CRDs from Bitnami chart 4.4.37 with upstream Cluster Operator v2.23.3 and Messaging Topology Operator v1.20.6 CRDs; download directly from the upstream operator repositories.
 * `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
 * `postgres-cluster`: Add per-cluster WAL and logical backup buckets through Vedro 0.2.3.
-* `postgres-cluster`: update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-1.
+* `postgres-cluster`: update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-2.
 * `postgres-cluster`: use Spilo v18.4.1-p2-1 with the WAL-G credentials fix by default.
 
 Fixes:
