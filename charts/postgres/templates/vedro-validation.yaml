@@ -1,6 +1,0 @@
-{{- if and .Values.global.postgres.vedro.useOperatorBuckets (not .Values.global.postgres.vedro.enabled) -}}
-  {{- fail "global.postgres.vedro.useOperatorBuckets requires global.postgres.vedro.enabled" -}}
-{{- end -}}
-{{- if and .Values.global.postgres.vedro.useOperatorBuckets (eq .Values.global.env.cloud.buckets.type "s3") -}}
-  {{- fail "Use per-cluster Vedro backup buckets with S3" -}}
-{{- end -}}

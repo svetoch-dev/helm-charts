@@ -1,64 +1,6 @@
 global:
   image:
     tag: stub
-  postgres:
-    vedro:
-      # Provision resources independently of the shared operator configuration.
-      enabled: false
-      # Enable only after every cluster managed by this operator has access.
-      useOperatorBuckets: false
-      walBucket: '{{ printf "%s-%s" .Values.global.company.name .Release.Name }}'
-      logicalBackupBucket: '{{ printf "%s-%s-backup" .Values.global.company.name .Release.Name }}'
-
-vedro:
-  providers:
-    postgres:
-      name: '{{ .Release.Name }}'
-      type: '{{ .Values.global.env.cloud.name }}'
-      projectId: '{{ tpl .Values.global.vedro.providers.default.projectId $ }}'
-      region: '{{ tpl .Values.global.vedro.providers.default.region $ }}'
-      method: WorkloadIdentity
-      usagePolicy:
-        allowedNamespaces:
-          names: ['{{ .Release.Namespace }}']
-        bucketPolicy:
-          allowedNamePatterns:
-            - '^{{ regexQuoteMeta (tpl .Values.global.postgres.vedro.walBucket $) }}$'
-            - '^{{ regexQuoteMeta (tpl .Values.global.postgres.vedro.logicalBackupBucket $) }}$'
-        principalPolicy:
-          allowManaged: true
-          allowReferences: false
-          allowedKinds: [ServiceAccount]
-          allowedNamePatterns:
-            - '^{{ regexQuoteMeta .Release.Name }}$'
-  principals:
-    postgres:
-      provider: '{{ .Release.Name }}'
-      kind: ServiceAccount
-      type: Managed
-      managed:
-        name: '{{ .Release.Name }}'
-      # Opt in to a binding in the release namespace. Keep Terraform-managed KSAs intact during provisioning.
-      auth: ""
-  buckets:
-    wal:
-      name: '{{ tpl .Values.global.postgres.vedro.walBucket $ }}'
-      provider: '{{ .Release.Name }}'
-      location: '{{ tpl .Values.global.vedro.buckets.default.location $ }}'
-      labels: "bucket_name: {{ tpl .Values.global.postgres.vedro.walBucket $ }}"
-      deletionPolicy: Retain
-      cloudSpecificConfig: "{{ tpl .Values.global.vedro.buckets.default.cloudSpecificConfig $ }}"
-      objAdmins:
-        - name: postgres
-    logical-backup:
-      name: '{{ tpl .Values.global.postgres.vedro.logicalBackupBucket $ }}'
-      provider: '{{ .Release.Name }}'
-      location: '{{ tpl .Values.global.vedro.buckets.default.location $ }}'
-      labels: "bucket_name: {{ tpl .Values.global.postgres.vedro.logicalBackupBucket $ }}"
-      deletionPolicy: Retain
-      cloudSpecificConfig: "{{ tpl .Values.global.vedro.buckets.default.cloudSpecificConfig $ }}"
-      objAdmins:
-        - name: postgres
 
 postgres-operator:
   enabled: false
@@ -71,10 +13,10 @@ postgres-operator:
       cpu: 10m
       memory: 35Mi
   configAwsOrGcp:
-    wal_gs_bucket: '{{ if .Values.global.postgres.vedro.useOperatorBuckets }}{{ tpl .Values.global.postgres.vedro.walBucket $ }}{{ else }}{{ .Values.global.company.name }}-postgres-{{ .Values.global.env.short_name }}{{ end }}'
+    wal_gs_bucket: '{{ .Values.global.company.name }}-postgres-{{ .Values.global.env.short_name }}'
   configLogicalBackup:
     logical_backup_provider: "{{ .Values.global.env.cloud.buckets.type }}"
-    logical_backup_s3_bucket: '{{ if .Values.global.postgres.vedro.useOperatorBuckets }}{{ tpl .Values.global.postgres.vedro.logicalBackupBucket $ }}{{ else }}{{ .Values.global.company.name }}-postgres-backup-{{ .Values.global.env.short_name }}{{ end }}'
+    logical_backup_s3_bucket: '{{ .Values.global.company.name }}-postgres-backup-{{ .Values.global.env.short_name }}'
     logical_backup_docker_image: "ghcr.io/zalando/postgres-operator/logical-backup:v2.0.3"
   # resources for logical backup pod, if empty configPostgresPodResources will be used
     logical_backup_cpu_request: 300m

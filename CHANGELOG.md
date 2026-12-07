@@ -75,7 +75,7 @@ Enhancements:
   * replace Bitnami image defaults in the operator dependency with official RabbitMQ images.
   * replace CRDs from Bitnami chart 4.4.37 with upstream Cluster Operator v2.23.3 and Messaging Topology Operator v1.20.6 CRDs; download directly from the upstream operator repositories.
 * `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
-* `postgres` / `postgres-cluster`: Add shared and per-cluster WAL and logical backup buckets through Vedro 0.2.3.
+* `postgres-cluster`: Add per-cluster WAL and logical backup buckets through Vedro 0.2.3.
 
 Fixes:
 * `rabbitmq`:
