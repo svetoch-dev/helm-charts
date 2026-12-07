@@ -1,9 +1,6 @@
 {{- if and .Values.global.postgres.vedro.useOperatorBuckets (not .Values.global.postgres.vedro.enabled) -}}
   {{- fail "global.postgres.vedro.useOperatorBuckets requires global.postgres.vedro.enabled" -}}
 {{- end -}}
-{{- if .Values.global.postgres.vedro.enabled -}}
-  {{- if or (ne .Values.global.env.cloud.name "gcp") (ne .Values.global.env.cloud.buckets.type "gcs") -}}
-    {{- fail "PostgreSQL Vedro integration requires GCP with GCS buckets" -}}
-  {{- end -}}
-  {{- $_ := required "global.env.cloud.id is required for PostgreSQL Vedro integration" .Values.global.env.cloud.id -}}
+{{- if and .Values.global.postgres.vedro.useOperatorBuckets (eq .Values.global.env.cloud.buckets.type "s3") -}}
+  {{- fail "Use per-cluster Vedro backup buckets with S3" -}}
 {{- end -}}

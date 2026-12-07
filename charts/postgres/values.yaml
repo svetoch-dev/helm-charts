@@ -14,7 +14,7 @@ vedro:
   providers:
     postgres:
       name: '{{ .Release.Name }}'
-      type: gcp
+      type: '{{ .Values.global.env.cloud.name }}'
       projectId: '{{ tpl .Values.global.vedro.providers.default.projectId $ }}'
       region: '{{ tpl .Values.global.vedro.providers.default.region $ }}'
       method: WorkloadIdentity
@@ -164,6 +164,8 @@ pgadmin:
 
 postgres-main:
   enabled: false
+  vedro:
+    enabled: false
   defaultSidecars:
     enabled: true
   podMonitor:
