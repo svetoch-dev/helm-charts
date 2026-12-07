@@ -286,8 +286,7 @@ vedro:
       deletionPolicy: Retain
       lifecycle:
         rules:
-          - name: expire-logical-backups
-            ageDays: 60
+          - ageDays: 60
             action: Delete
       objAdmins:
         - name: postgres
