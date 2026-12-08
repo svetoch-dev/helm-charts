@@ -1,6 +1,10 @@
 # 12.0.0-alpha
 
 BreakingChanges:
+* `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
+* `postgres-cluster`:
+  * use per-cluster WAL and logical backup buckets through Vedro 0.2.3 by default.
+  * use WAL-G for WAL archiving and physical backups with Spilo v18.4.1-p2-1.
 * `chart_deps/prometheus/prometheus-operated`:
   * by default uses [vedro](https://github.com/svetoch-dev/vedro) to create buckets and manage credentials
 * `thanos`:
@@ -46,15 +50,15 @@ Enhancements:
 * `konghq`:
   * update chart `3.0.1` -> `3.4.1`.
   * switch the Kong Gateway image from `kong:3.9` to `docker.io/kong/kong:3.9` and set its pull policy to `Always`.
-  * update CRDs `v3.5.0` -> `v3.5.14`.
+  * update CRDs `v3.5.0` -> `v3.5.15`.
   * `external-dns.alpha.kubernetes.io/` -> `external-dns.kubernetes.io/` annotation prefix.
 * `pomerium`:
-  * update v0.32.9 -> v0.34.0; because of how pomerium is licensed now uses ghcr.io/svetoch-dev/pomerium-ingress-controller
+  * update the image v0.32.9 -> v0.34.1-leak.2 and use `ghcr.io/svetoch-dev/pomerium-ingress-controller`.
   * `external-dns.alpha.kubernetes.io/` -> `external-dns.kubernetes.io/` annotation prefix.
-  * update the CRD bundle source v0.34.0 -> v0.34.1.
+  * update the CRD bundle v0.34.0 -> v0.34.2.
 * `argocd`:
-  * update v3.5.1 -> v3.6.3.
-  * update upstream chart 10.9.6 -> 10.18.2, pulled from `oci://ghcr.io/argoproj/argo-helm`.
+  * update the image and CRDs v3.5.1 -> v3.6.4.
+  * update upstream chart 10.9.6 -> 10.20.4, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
   * update Grafana image 12.4.13 -> 12.4.15.
@@ -74,10 +78,7 @@ Enhancements:
   * update Cluster Operator 2.19.0 -> 2.23.3, Messaging Topology Operator 1.18.2 -> 1.20.6, and credential updater 1.0.10 -> 1.0.19.
   * replace Bitnami image defaults in the operator dependency with official RabbitMQ images.
   * replace CRDs from Bitnami chart 4.4.37 with upstream Cluster Operator v2.23.3 and Messaging Topology Operator v1.20.6 CRDs; download directly from the upstream operator repositories.
-* `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
-* `postgres-cluster`: Add per-cluster WAL and logical backup buckets through Vedro 0.2.3.
-* `postgres-cluster`: update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-2.
-* `postgres-cluster`: use Spilo v18.4.1-p2-1 with the WAL-G credentials fix by default.
+* `postgres-cluster`: update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-1.
 
 Fixes:
 * `rabbitmq`:
