@@ -275,7 +275,7 @@ vedro:
       provider: '{{ printf "%s-pg" .Release.Name }}'
       location: '{{ tpl .Values.global.vedro.buckets.default.location $ }}'
       deletionPolicy: Retain
-      admins:
+      objAdmins:
         - name: postgres
     logical-backup:
       name: '{{ printf "%s-%s-pg-backup" .Values.global.company.name .Release.Name }}'
@@ -288,5 +288,5 @@ vedro:
         rules:
           - ageDays: 60
             action: Delete
-      admins:
+      objAdmins:
         - name: postgres
