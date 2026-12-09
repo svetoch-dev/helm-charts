@@ -34,6 +34,12 @@ resources: {}
 patroni: {}
 logicalBackup:
   image: ghcr.io/zalando/postgres-operator/logical-backup:v2.0.3
+  resources:
+    requests:
+      cpu: 300m
+      memory: 300Mi
+    limits:
+      memory: 500Mi
   clusterNameLabel: cluster-name
   username: postgres
   database: postgres
@@ -70,6 +76,15 @@ logicalBackup:
     - name: LOGICAL_BACKUP_S3_BUCKET_PREFIX
       value: spilo
     - name: LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX
+      value: ""
+  s3Env:
+    - name: LOGICAL_BACKUP_S3_ENDPOINT
+      value: '{{ tpl .Values.logicalBackup.s3Endpoint . }}'
+    - name: LOGICAL_BACKUP_S3_REGION
+      value: '{{ .Values.global.env.cloud.location.region }}'
+    - name: LOGICAL_BACKUP_S3_SSE
+      value: ""
+    - name: LOGICAL_BACKUP_S3_RETENTION_TIME
       value: ""
   enabled: false
   schedule: "30 00 * * *"

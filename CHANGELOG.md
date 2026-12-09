@@ -3,23 +3,24 @@
 BreakingChanges:
 * `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
 * `postgres-cluster`:
-  * use per-cluster WAL and logical backup buckets through Vedro 0.2.3 by default.
-  * use WAL-G for WAL archiving and physical backups with Spilo v18.4.1-p2-1.
+  * configure per-cluster WAL and logical backup buckets with Vedro 0.2.3 and expire objects in the logical backup bucket after 60 days. Vedro is enabled in the standalone chart and disabled for `postgres-main` in the `postgres` wrapper.
+  * default to Spilo v18.4.1-p2-1 with WAL-G for physical backups.
+  * when Vedro and logical backups are enabled, run logical backups in a chart-managed CronJob.
 * `chart_deps/prometheus/prometheus-operated`:
-  * by default uses [vedro](https://github.com/svetoch-dev/vedro) to create buckets and manage credentials
+  * integrate with Vedro 0.2.3 for Thanos sidecar credentials, enabled by default for `prometheus-main`.
 * `thanos`:
-  * self made chart with new interface
-  * by default uses [vedro](https://github.com/svetoch-dev/vedro) to create buckets and manage credentials
+  * replace the Bitnami Thanos chart 17.3.1 with repository-managed templates and per-component values.
+  * add optional Vedro 0.2.3 integration for bucket and credential management.
+  * change the default object storage bucket suffix from `env.short_name` to `env.cloud_short_name` for Thanos and the Prometheus sidecar.
 * `loki`:
-  * by default uses [vedro](https://github.com/svetoch-dev/vedro) to create buckets and manage credentials
-  * bucket naming changed from `<company.name>-loki-<env.short_name>` to `<company.name>-loki-<env.cloud_short_name>` 
+  * add optional Vedro 0.2.3 integration for bucket and credential management.
+  * change the default Loki object storage bucket suffix from `env.short_name` to `env.cloud_short_name`.
+* `environments` / `environment`: move `externalEnvs` to `global.externalEnvs` for Grafana Loki data sources and external Thanos stores.
 * `rabbitmq`:
   * default RabbitMQ clusters switch 1 -> 3 replicas.
   * label existing Messaging Topology Operator credentials Secrets before upgrading from 1.18.2 to 1.20.6. See the [upgrade guide](UPGRADING.md#rabbitmq-messaging-topology-operator-secret-labels).
 
 Features:
-* `fluent`:
-  * set the operator's containerd log path `CONTAINER_LOG_PATH=/var/log/containers`.
 * `grafana`:
   * add new `RMQ` panel `Quorum Queue Members per Queue`.
 * `prometheus`:
@@ -36,9 +37,8 @@ Enhancements:
   * update FluentBit v4.2.0 -> v5.2.0 and pin sha.
   * update CRDs from upstream Helm chart v3.5.0 -> v4.4.0 (Fluent Operator v3.11.0).
   * set the operator's containerd log path `CONTAINER_LOG_PATH=/var/log/containers`.
-* `environment`:
-  * mount the infrastructure SSH Secret at `/home/runner/.ssh` for `gha-runner-app` workflows.
-  * use `imagePullPolicy: always`
+* `environment`: set `imagePullPolicy: Always` and request 1 CPU and 4 GiB of memory for `gha-runner-app` jobs.
+* `vedro`: update the `vedro-controller` and `vedro` chart dependencies 0.1.0 -> 0.2.3.
 * `cert-manager`: update chart and CRDs v1.19.2 -> v1.21.3; use the upstream OCI chart repository.
 * `chainlink-nodes`: update image 2.9.0 -> 2.73.0
 * `external-dns`: update image and CRD v0.21.0 -> v0.24.0.
@@ -57,7 +57,7 @@ Enhancements:
   * `external-dns.alpha.kubernetes.io/` -> `external-dns.kubernetes.io/` annotation prefix.
   * update the CRD bundle v0.34.0 -> v0.34.2.
 * `argocd`:
-  * update the image and CRDs v3.5.1 -> v3.6.4.
+  * update the default image for the generated `argocd-main` application v3.5.3 -> v3.6.4 and the CRDs v3.5.1 -> v3.6.4.
   * update upstream chart 10.9.6 -> 10.20.4, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
@@ -79,7 +79,10 @@ Enhancements:
   * update credential updater 1.0.10 -> 1.0.19.
   * replace Bitnami image defaults in the operator dependency with official RabbitMQ images.
   * replace CRDs from Bitnami chart 4.4.37 with upstream Cluster Operator v2.23.3 and Messaging Topology Operator v1.20.6 CRDs; download directly from the upstream operator repositories.
-* `postgres-cluster`: update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-1.
+* `postgres-cluster`:
+  * update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-1.
+  * update the logical backup image v1.15.1 -> v2.0.3 for the chart-managed CronJob.
+  * update the Fluent Bit sidecar 4.2.0-debug -> 5.2.0-debug and pin its digest.
 
 Fixes:
 * `rabbitmq`:
@@ -90,9 +93,9 @@ Fixes:
 * `fluent`:
   * accept GCP log timestamps without fractional seconds in the JSON parser.
 * `pomerium`:
-  * align controller RBAC with 0.34.0 for certificate management and resource patching; add namespaced lease permissions/
+  * align controller RBAC with 0.34.0 for certificate management and resource patching, and add namespaced lease permissions.
 * `loki`:
-  * namespace wrapper helpers to preserve upstream templated `nameOverride` support and resolve the read ingress backend through the upstream service naming helper/
+  * preserve upstream templated `nameOverride` support and resolve the read ingress backend through the upstream service naming helper.
 * `grafana`:
   * fix `system` dashboard for grafana13 support (duration)
 
