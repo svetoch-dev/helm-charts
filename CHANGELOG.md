@@ -69,6 +69,7 @@ Enhancements:
   * update `kube-state-metrics` chart 7.3.0 -> 9.0.1 and image v2.18.0 -> v2.20.0.
   * update Prometheus v3.11.3 -> v3.16.0, Alertmanager v0.32.1 -> v0.35.0, and Thanos v0.41.0 -> v0.42.5.
 * `redis`:
+  * update Redis Operator CRDs v0.25.0 -> v0.26.0.
   * update `Redis` and `Sentinel` v8.6.1 -> v8.6.6
   * update `Redis Exporter` v1.83.0 -> v1.89.0.
 * `rabbitmq`:
