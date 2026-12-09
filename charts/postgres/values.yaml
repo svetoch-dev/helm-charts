@@ -14,6 +14,9 @@ postgres-operator:
       memory: 35Mi
   configAwsOrGcp:
     wal_gs_bucket: '{{ .Values.global.company.name }}-postgres-{{ .Values.global.env.short_name }}'
+  configLogicalBackup:
+    logical_backup_provider: "{{ .Values.global.env.cloud.buckets.type }}"
+    logical_backup_s3_bucket: ''
   configGeneral:
     enable_crd_registration: false
     docker_image: "{{ .Values.global.env.registry.url}}/spilo:v18.4.1-p2-1"

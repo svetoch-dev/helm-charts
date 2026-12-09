@@ -1,7 +1,9 @@
 # 12.0.0-alpha
 
 BreakingChanges:
-* `postgres`: upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
+* `postgres`:
+  * upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
+  * clear the default bucket for operator-managed logical backups.
 * `postgres-cluster`:
   * configure per-cluster WAL and logical backup buckets with Vedro 0.2.3 and expire objects in the logical backup bucket after 60 days. Vedro is enabled in the standalone chart and disabled for `postgres-main` in the `postgres` wrapper.
   * default to Spilo v18.4.1-p2-1 with WAL-G for physical backups.
