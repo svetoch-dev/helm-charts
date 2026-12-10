@@ -1,13 +1,10 @@
 {{- if and .Values.vedro.enabled .Values.logicalBackup.enabled }}
 {{- $scope := include "postgres-cluster.fullname" . }}
-{{- $name := printf "%s-backup" ($scope | trunc 45 | trimSuffix "-") }}
+{{- $name := include "postgres-cluster.logicalBackupName" . }}
 {{- $labels := include "postgres-cluster.labels" . | fromYaml }}
 {{- $serviceAccount := .Values.global.postgres.podServiceAccountName }}
 {{- $backup := .Values.logicalBackup }}
-{{- $rules := list (dict "apiGroups" (list "") "resources" (list "pods") "verbs" (list "list")) }}
-{{- $rules = append $rules (dict "apiGroups" (list "acid.zalan.do") "resources" (list "postgresqls") "resourceNames" (list $scope) "verbs" (list "get")) }}
-{{- $role := dict "enabled" true "name" $name "rules" $rules "serviceAccount" (dict "name" $serviceAccount "namespace" .Release.Namespace) }}
-{{- include "core.role" (list . $labels $role) }}
+{{- include "core.role" (list . $labels $backup.role) }}
 {{- $cronjob := deepCopy $backup }}
 {{- $_ := set $cronjob "name" $name }}
 {{- $_ := set $cronjob "serviceAccountName" $serviceAccount }}

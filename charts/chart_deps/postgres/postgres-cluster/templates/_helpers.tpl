@@ -165,6 +165,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   {{- end }}
 {{- end }}
 
+{{- define "postgres-cluster.logicalBackupName" -}}
+{{- printf "%s-backup" (include "postgres-cluster.fullname" . | trunc 45 | trimSuffix "-") -}}
+{{- end }}
+
 {{- define "postgres-cluster.logicalBackupEnv" -}}
 - name: SCOPE
   value: {{ include "postgres-cluster.fullname" . | quote }}

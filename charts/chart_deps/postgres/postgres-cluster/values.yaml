@@ -33,6 +33,20 @@ tolerations: {}
 resources: {}
 patroni: {}
 logicalBackup:
+  role:
+    enabled: true
+    name: '{{ include "postgres-cluster.logicalBackupName" . }}'
+    rules:
+      - apiGroups: [""]
+        resources: [pods]
+        verbs: [list]
+      - apiGroups: [acid.zalan.do]
+        resources: [postgresqls]
+        resourceNames: ['{{ include "postgres-cluster.fullname" . }}']
+        verbs: [get]
+    serviceAccount:
+      name: '{{ .Values.global.postgres.podServiceAccountName }}'
+      namespace: '{{ .Release.Namespace }}'
   concurrencyPolicy: Forbid
   restartPolicy: Never
   containerName: logical-backup
