@@ -37,7 +37,7 @@ Enhancements:
   * switch and upgrade upstream chart 6.51.0 -> grafana-community 21.4.1 (Loki 3.7.10), pulled from `oci://ghcr.io/grafana-community/helm-charts`.
 * `fluent`:
   * update Fluent Operator v3.5.0 -> v3.11.0.
-  * update FluentBit v4.2.0 -> v5.2.0 and pin sha.
+  * update Fluent Bit v4.2.0 -> v5.2.1 and pin its digest.
   * update CRDs from upstream Helm chart v3.5.0 -> v4.4.0 (Fluent Operator v3.11.0).
   * set the operator's containerd log path `CONTAINER_LOG_PATH=/var/log/containers`.
 * `environment`: set `imagePullPolicy: Always` and request 1 CPU and 4 GiB of memory for `gha-runner-app` jobs.
@@ -86,7 +86,7 @@ Enhancements:
 * `postgres-cluster`:
   * update PostgreSQL Exporter v0.18.1-2 -> v0.21.1-1.
   * update the logical backup image v1.15.1 -> v2.0.3 for the chart-managed CronJob.
-  * update the Fluent Bit sidecar 4.2.0-debug -> 5.2.0-debug and pin its digest.
+  * update the Fluent Bit sidecar 4.2.0-debug -> 5.2.1-debug and pin its digest.
 
 Fixes:
 * `rabbitmq`:
