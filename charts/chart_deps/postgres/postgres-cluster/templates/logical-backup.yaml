@@ -15,7 +15,11 @@
   {{- $env = include "postgres-cluster.logicalBackupEnv" . | fromYamlArray }}
 {{- end }}
 {{- if eq .Values.global.env.cloud.buckets.type "s3" }}
-  {{- $env = concat $env $backup.s3Env }}
+  {{- $s3Env := $backup.s3Env }}
+  {{- if not (hasKey $backup "s3Env") }}
+    {{- $s3Env = include "postgres-cluster.logicalBackupS3Env" . | fromYamlArray }}
+  {{- end }}
+  {{- $env = concat $env $s3Env }}
   {{- if has .Values.global.env.cloud.name .Values.global.vedro.principals.staticCredsClouds }}
     {{- $_ := set $cronjob "envFrom" (list (dict "secretRef" (dict "name" (tpl .Values.global.vedro.principals.default.secretName .)))) }}
   {{- end }}

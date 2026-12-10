@@ -165,6 +165,42 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   {{- end }}
 {{- end }}
 
+{{- define "postgres-cluster.walEnv" -}}
+{{- $vedro := .Values.vedro -}}
+{{- $cloud := .Values.global.env.cloud -}}
+{{- $storage := $cloud.buckets.type -}}
+{{- $overrides := $vedro.walEnv | default dict -}}
+{{- if hasKey $overrides $storage }}
+{{- with index $overrides $storage }}
+{{ toYaml . }}
+{{- end }}
+{{- else if eq $storage "gcs" }}
+- name: WAL_GS_BUCKET
+  value: {{ tpl $vedro.buckets.wal.name . | quote }}
+{{- else if eq $storage "s3" }}
+- name: WAL_S3_BUCKET
+  value: {{ tpl $vedro.buckets.wal.name . | quote }}
+- name: AWS_ENDPOINT
+  value: {{ tpl $vedro.walS3Endpoint . | quote }}
+{{- end }}
+{{- if and (eq $storage "s3") (has $cloud.name .Values.global.vedro.principals.staticCredsClouds) }}
+{{- if hasKey $vedro "s3CredentialsEnv" }}
+{{- with $vedro.s3CredentialsEnv }}
+{{ toYaml . }}
+{{- end }}
+{{- else }}
+{{- $secret := tpl .Values.global.vedro.principals.default.secretName . }}
+{{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" }}
+- name: {{ . }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret | quote }}
+      key: {{ . }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
 {{- define "postgres-cluster.logicalBackupName" -}}
 {{- printf "%s-backup" (include "postgres-cluster.fullname" . | trunc 45 | trimSuffix "-") -}}
 {{- end }}
@@ -199,6 +235,17 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: {{ tpl (index .Values.vedro.buckets "logical-backup").name . | quote }}
 - name: LOGICAL_BACKUP_S3_BUCKET_PREFIX
   value: spilo
+{{- end }}
+
+{{- define "postgres-cluster.logicalBackupS3Env" -}}
+- name: LOGICAL_BACKUP_S3_ENDPOINT
+  value: {{ tpl .Values.logicalBackup.s3Endpoint . | quote }}
+- name: LOGICAL_BACKUP_S3_REGION
+  value: {{ .Values.global.env.cloud.location.region | default "" | quote }}
+- name: LOGICAL_BACKUP_S3_SSE
+  value: ""
+- name: LOGICAL_BACKUP_S3_RETENTION_TIME
+  value: ""
 {{- end }}
 
 {{- define "postgres-cluster.logicalBackupCommand" -}}

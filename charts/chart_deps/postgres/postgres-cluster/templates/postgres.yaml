@@ -55,11 +55,7 @@ spec:
   {{- end }}
   {{- $env := .Values.env | default list }}
   {{- if .Values.vedro.enabled }}
-    {{- $storage := .Values.global.env.cloud.buckets.type }}
-    {{- $walEnv := index .Values.vedro.walEnv $storage | default list }}
-    {{- if and (eq $storage "s3") (has .Values.global.env.cloud.name .Values.global.vedro.principals.staticCredsClouds) }}
-      {{- $walEnv = concat $walEnv .Values.vedro.s3CredentialsEnv }}
-    {{- end }}
+    {{- $walEnv := include "postgres-cluster.walEnv" . | fromYamlArray }}
     {{- $env = concat $walEnv $env }}
   {{- end }}
   {{- with $env }}

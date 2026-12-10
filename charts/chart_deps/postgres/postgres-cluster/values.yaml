@@ -62,16 +62,9 @@ logicalBackup:
   database: postgres
   credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
   s3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
-  # Set env to replace the standard CronJob environment list.
-  s3Env:
-    - name: LOGICAL_BACKUP_S3_ENDPOINT
-      value: '{{ tpl .Values.logicalBackup.s3Endpoint . }}'
-    - name: LOGICAL_BACKUP_S3_REGION
-      value: '{{ .Values.global.env.cloud.location.region }}'
-    - name: LOGICAL_BACKUP_S3_SSE
-      value: ""
-    - name: LOGICAL_BACKUP_S3_RETENTION_TIME
-      value: ""
+  # Set env to replace all base CronJob environment variables.
+  # Set s3Env to replace all additional S3 variables. Use [] to omit them.
+  # To change only the S3 endpoint, set s3Endpoint above.
   enabled: false
   schedule: "30 00 * * *"
 connectionPooler: {}
@@ -220,26 +213,7 @@ vedro:
   enabled: true
   # Endpoint used for WAL archiving and recovery.
   walS3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
-  walEnv:
-    gcs:
-      - name: WAL_GS_BUCKET
-        value: '{{ tpl .Values.vedro.buckets.wal.name . }}'
-    s3:
-      - name: WAL_S3_BUCKET
-        value: '{{ tpl .Values.vedro.buckets.wal.name . }}'
-      - name: AWS_ENDPOINT
-        value: '{{ tpl .Values.vedro.walS3Endpoint . }}'
-  s3CredentialsEnv:
-    - name: AWS_ACCESS_KEY_ID
-      valueFrom:
-        secretKeyRef:
-          name: '{{ tpl .Values.global.vedro.principals.default.secretName . }}'
-          key: AWS_ACCESS_KEY_ID
-    - name: AWS_SECRET_ACCESS_KEY
-      valueFrom:
-        secretKeyRef:
-          name: '{{ tpl .Values.global.vedro.principals.default.secretName . }}'
-          key: AWS_SECRET_ACCESS_KEY
+  # Override the default WAL environment with walEnv.<storage> or s3CredentialsEnv.
   providers:
     postgres:
       name: '{{ printf "%s-pg" .Release.Name }}'
