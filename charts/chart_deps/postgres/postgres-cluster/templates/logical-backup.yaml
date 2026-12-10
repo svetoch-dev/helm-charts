@@ -10,7 +10,9 @@
 {{- $rules := list (dict "apiGroups" (list "") "resources" (list "pods") "verbs" (list "list")) }}
 {{- $role := dict "enabled" true "name" $name "rules" $rules "serviceAccount" (dict "name" $serviceAccount "namespace" .Release.Namespace) }}
 {{- include "core.role" (list . $labels $role) }}
-{{- $cronjob := dict "enabled" true "name" $name "schedule" $backup.schedule "concurrencyPolicy" "Forbid" "restartPolicy" "Never" "serviceAccountName" $serviceAccount "containerName" "logical-backup" "image" $backup.image "resources" $backup.resources }}
+{{- $cronjob := deepCopy $backup }}
+{{- $_ := set $cronjob "name" $name }}
+{{- $_ := set $cronjob "serviceAccountName" $serviceAccount }}
 {{- $env := $backup.env }}
 {{- if eq .Values.global.env.cloud.buckets.type "s3" }}
   {{- $env = concat $env $backup.s3Env }}
