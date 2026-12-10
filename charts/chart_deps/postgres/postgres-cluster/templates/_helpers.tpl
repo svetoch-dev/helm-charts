@@ -205,7 +205,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 set -euo pipefail
 namespace=$1
 cluster=$2
-shift 2
 api_host=$KUBERNETES_SERVICE_HOST
 if [[ $api_host == *:* ]]; then
   api_host="[$api_host]"
@@ -218,5 +217,5 @@ uid=$(curl --fail --silent --show-error --max-time 30 \
   "https://$api_host:${KUBERNETES_SERVICE_PORT:-443}/apis/acid.zalan.do/v1/namespaces/$namespace/postgresqls/$cluster" |
   jq -er '.metadata.uid | strings | select(length > 0)')
 export LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX="/$uid"
-exec "$@"
+exec /dump.sh
 {{- end }}
