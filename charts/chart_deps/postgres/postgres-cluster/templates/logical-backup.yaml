@@ -8,12 +8,23 @@
 {{- $serviceAccount := .Values.global.postgres.podServiceAccountName }}
 {{- $backup := .Values.logicalBackup }}
 {{- $rules := list (dict "apiGroups" (list "") "resources" (list "pods") "verbs" (list "list")) }}
+{{- $rules = append $rules (dict "apiGroups" (list "acid.zalan.do") "resources" (list "postgresqls") "resourceNames" (list $scope) "verbs" (list "get")) }}
 {{- $role := dict "enabled" true "name" $name "rules" $rules "serviceAccount" (dict "name" $serviceAccount "namespace" .Release.Namespace) }}
 {{- include "core.role" (list . $labels $role) }}
 {{- $cronjob := deepCopy $backup }}
 {{- $_ := set $cronjob "name" $name }}
 {{- $_ := set $cronjob "serviceAccountName" $serviceAccount }}
+{{- $command := default (list "/dump.sh") $backup.command }}
+{{- $args := default list $backup.args }}
+{{- if kindIs "string" $args }}
+  {{- $args = tpl $args . | fromYamlArray }}
+{{- end }}
+{{- $_ := set $cronjob "command" (list "/bin/bash" "-c") }}
+{{- $_ := set $cronjob "args" (concat (list (include "postgres-cluster.logicalBackupCommand" .) "logical-backup" .Release.Namespace $scope) $command $args) }}
 {{- $env := $backup.env }}
+{{- if not (hasKey $backup "env") }}
+  {{- $env = include "postgres-cluster.logicalBackupEnv" . | fromYamlArray }}
+{{- end }}
 {{- if eq .Values.global.env.cloud.buckets.type "s3" }}
   {{- $env = concat $env $backup.s3Env }}
   {{- if has .Values.global.env.cloud.name .Values.global.vedro.principals.staticCredsClouds }}

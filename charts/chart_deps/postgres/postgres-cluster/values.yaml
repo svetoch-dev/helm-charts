@@ -48,38 +48,7 @@ logicalBackup:
   database: postgres
   credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
   s3Endpoint: '{{ if eq .Values.global.env.cloud.name "yc" }}https://storage.yandexcloud.net{{ end }}'
-  env:
-    - name: SCOPE
-      value: '{{ include "postgres-cluster.fullname" . }}'
-    - name: CLUSTER_NAME_LABEL
-      value: '{{ .Values.logicalBackup.clusterNameLabel }}'
-    - name: POD_NAMESPACE
-      valueFrom:
-        fieldRef:
-          fieldPath: metadata.namespace
-    - name: PG_VERSION
-      value: '{{ .Values.postgresql.version }}'
-    - name: PGPORT
-      value: "5432"
-    - name: PGUSER
-      value: '{{ .Values.logicalBackup.username }}'
-    - name: PGDATABASE
-      value: '{{ .Values.logicalBackup.database }}'
-    - name: PGSSLMODE
-      value: require
-    - name: PGPASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: '{{ tpl .Values.logicalBackup.credentialsSecretName . }}'
-          key: password
-    - name: LOGICAL_BACKUP_PROVIDER
-      value: '{{ .Values.global.env.cloud.buckets.type }}'
-    - name: LOGICAL_BACKUP_S3_BUCKET
-      value: '{{ tpl (index .Values.vedro.buckets "logical-backup").name . }}'
-    - name: LOGICAL_BACKUP_S3_BUCKET_PREFIX
-      value: spilo
-    - name: LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX
-      value: ""
+  # Set env to replace the standard CronJob environment list.
   s3Env:
     - name: LOGICAL_BACKUP_S3_ENDPOINT
       value: '{{ tpl .Values.logicalBackup.s3Endpoint . }}'

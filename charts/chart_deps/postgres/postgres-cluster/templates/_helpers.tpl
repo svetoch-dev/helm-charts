@@ -158,3 +158,55 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   {{- tpl (toYaml .) $ | nindent 2 }}
   {{- end }}
 {{- end }}
+
+{{- define "postgres-cluster.logicalBackupEnv" -}}
+- name: SCOPE
+  value: {{ include "postgres-cluster.fullname" . | quote }}
+- name: CLUSTER_NAME_LABEL
+  value: {{ .Values.logicalBackup.clusterNameLabel | quote }}
+- name: POD_NAMESPACE
+  valueFrom:
+    fieldRef:
+      fieldPath: metadata.namespace
+- name: PG_VERSION
+  value: {{ .Values.postgresql.version | default "" | quote }}
+- name: PGPORT
+  value: "5432"
+- name: PGUSER
+  value: {{ .Values.logicalBackup.username | quote }}
+- name: PGDATABASE
+  value: {{ .Values.logicalBackup.database | quote }}
+- name: PGSSLMODE
+  value: require
+- name: PGPASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ tpl .Values.logicalBackup.credentialsSecretName . | quote }}
+      key: password
+- name: LOGICAL_BACKUP_PROVIDER
+  value: {{ .Values.global.env.cloud.buckets.type | quote }}
+- name: LOGICAL_BACKUP_S3_BUCKET
+  value: {{ tpl (index .Values.vedro.buckets "logical-backup").name . | quote }}
+- name: LOGICAL_BACKUP_S3_BUCKET_PREFIX
+  value: spilo
+{{- end }}
+
+{{- define "postgres-cluster.logicalBackupCommand" -}}
+set -euo pipefail
+namespace=$1
+cluster=$2
+shift 2
+api_host=$KUBERNETES_SERVICE_HOST
+if [[ $api_host == *:* ]]; then
+  api_host="[$api_host]"
+fi
+service_account=/var/run/secrets/kubernetes.io/serviceaccount
+token=$(cat "$service_account/token")
+uid=$(curl --fail --silent --show-error --max-time 30 \
+  --cacert "$service_account/ca.crt" \
+  --header "Authorization: Bearer $token" \
+  "https://$api_host:${KUBERNETES_SERVICE_PORT:-443}/apis/acid.zalan.do/v1/namespaces/$namespace/postgresqls/$cluster" |
+  jq -er '.metadata.uid | strings | select(length > 0)')
+export LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX="/$uid"
+exec "$@"
+{{- end }}
