@@ -1,9 +1,6 @@
 {{- if and .Values.vedro.enabled .Values.logicalBackup.enabled }}
 {{- $scope := include "postgres-cluster.fullname" . }}
-{{- $name := printf "%s-backup" $scope }}
-{{- if gt (len $name) 52 }}
-  {{- $name = printf "%s-%s-backup" ($scope | trunc 36 | trimSuffix "-") ($scope | sha256sum | trunc 8) }}
-{{- end }}
+{{- $name := printf "%s-backup" ($scope | trunc 45 | trimSuffix "-") }}
 {{- $labels := include "postgres-cluster.labels" . | fromYaml }}
 {{- $serviceAccount := .Values.global.postgres.podServiceAccountName }}
 {{- $backup := .Values.logicalBackup }}
