@@ -47,7 +47,7 @@ logicalBackup:
   username: postgres
   database: postgres
   credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
-  s3Endpoint: '{{ if eq .Values.global.env.cloud.name "yc" }}https://storage.yandexcloud.net{{ end }}'
+  s3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
   # Set env to replace the standard CronJob environment list.
   s3Env:
     - name: LOGICAL_BACKUP_S3_ENDPOINT
@@ -204,6 +204,8 @@ prometheus-rules:
 # Backup storage for GCS and S3. Set vedro.enabled=false on existing clusters until migration.
 vedro:
   enabled: true
+  # Endpoint used for WAL archiving and recovery.
+  walS3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
   walEnv:
     gcs:
       - name: WAL_GS_BUCKET
@@ -212,7 +214,7 @@ vedro:
       - name: WAL_S3_BUCKET
         value: '{{ tpl .Values.vedro.buckets.wal.name . }}'
       - name: AWS_ENDPOINT
-        value: '{{ tpl .Values.logicalBackup.s3Endpoint . }}'
+        value: '{{ tpl .Values.vedro.walS3Endpoint . }}'
   s3CredentialsEnv:
     - name: AWS_ACCESS_KEY_ID
       valueFrom:

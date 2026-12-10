@@ -8,6 +8,7 @@ BreakingChanges:
   * configure per-cluster WAL and logical backup buckets with Vedro 0.2.3 and expire objects in the logical backup bucket after 60 days. Vedro is enabled in the standalone chart and disabled for `postgres-main` in the `postgres` wrapper.
   * default to Spilo v18.4.1-p2-1 with WAL-G for physical backups.
   * when Vedro and logical backups are enabled, run logical backups in a chart-managed CronJob.
+  * configure the WAL S3 endpoint through `vedro.walS3Endpoint` and the logical backup endpoint through `logicalBackup.s3Endpoint`.
 * `chart_deps/prometheus/prometheus-operated`:
   * integrate with Vedro 0.2.3 for Thanos sidecar credentials, enabled by default for `prometheus-main`.
 * `thanos`:

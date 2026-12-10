@@ -1,4 +1,10 @@
 {{/* vim: set filetype=mustache: */}}
+{{- define "postgres-cluster.defaultS3Endpoint" -}}
+{{- if eq .Values.global.env.cloud.name "yc" -}}
+https://storage.yandexcloud.net
+{{- end -}}
+{{- end -}}
+
 {{/*
 Expand the name of the chart.
 */}}
