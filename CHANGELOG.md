@@ -91,6 +91,7 @@ Enhancements:
   * update the Fluent Bit sidecar 4.2.0-debug -> 5.2.1-debug and pin its digest.
 
 Fixes:
+* `grafana`: serve MCP readiness checks on a dedicated health port so kubelet's pod-IP Host header is accepted.
 * `rabbitmq`:
   * enable continuous membership reconciliation for quorum queues with a target of 3 replicas and a 60-second interval.
   * explicitly serve Topology Operator metrics over HTTP without authentication to match the existing probes and ServiceMonitor.
