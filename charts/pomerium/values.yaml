@@ -46,6 +46,10 @@ certificates:
 pomerium:
   name: global
   spec:
+    mcpAllowedClientIdDomains:
+    - chatgpt.com
+    - claude.ai
+    - opencode.ai
     runtimeFlags:
       product_analytics: false
     authenticate:
