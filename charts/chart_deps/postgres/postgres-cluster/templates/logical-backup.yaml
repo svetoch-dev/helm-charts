@@ -1,5 +1,4 @@
 {{- if and .Values.vedro.enabled .Values.logicalBackup.enabled }}
-{{- $scope := include "postgres-cluster.fullname" . }}
 {{- $name := include "postgres-cluster.logicalBackupName" . }}
 {{- $labels := include "postgres-cluster.labels" . | fromYaml }}
 {{- $serviceAccount := .Values.global.postgres.podServiceAccountName }}
@@ -8,8 +7,6 @@
 {{- $cronjob := deepCopy $backup }}
 {{- $_ := set $cronjob "name" $name }}
 {{- $_ := set $cronjob "serviceAccountName" $serviceAccount }}
-{{- $_ := set $cronjob "command" (list "/bin/bash" "-c") }}
-{{- $_ := set $cronjob "args" (list (include "postgres-cluster.logicalBackupCommand" .) "logical-backup" .Release.Namespace $scope) }}
 {{- $env := $backup.env }}
 {{- if not (hasKey $backup "env") }}
   {{- $env = include "postgres-cluster.logicalBackupEnv" . | fromYamlArray }}

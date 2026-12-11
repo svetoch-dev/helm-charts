@@ -40,10 +40,6 @@ logicalBackup:
       - apiGroups: [""]
         resources: [pods]
         verbs: [list]
-      - apiGroups: [acid.zalan.do]
-        resources: [postgresqls]
-        resourceNames: ['{{ include "postgres-cluster.fullname" . }}']
-        verbs: [get]
     serviceAccount:
       name: '{{ .Values.global.postgres.podServiceAccountName }}'
       namespace: '{{ .Release.Namespace }}'

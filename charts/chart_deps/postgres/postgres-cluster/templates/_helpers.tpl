@@ -235,6 +235,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: {{ tpl (index .Values.vedro.buckets "logical-backup").name . | quote }}
 - name: LOGICAL_BACKUP_S3_BUCKET_PREFIX
   value: spilo
+- name: LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX
+  value: ""
 {{- end }}
 
 {{- define "postgres-cluster.logicalBackupS3Env" -}}
@@ -246,23 +248,4 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: ""
 - name: LOGICAL_BACKUP_S3_RETENTION_TIME
   value: ""
-{{- end }}
-
-{{- define "postgres-cluster.logicalBackupCommand" -}}
-set -euo pipefail
-namespace=$1
-cluster=$2
-api_host=$KUBERNETES_SERVICE_HOST
-if [[ $api_host == *:* ]]; then
-  api_host="[$api_host]"
-fi
-service_account=/var/run/secrets/kubernetes.io/serviceaccount
-token=$(cat "$service_account/token")
-uid=$(curl --fail --silent --show-error --max-time 30 \
-  --cacert "$service_account/ca.crt" \
-  --header "Authorization: Bearer $token" \
-  "https://$api_host:${KUBERNETES_SERVICE_PORT:-443}/apis/acid.zalan.do/v1/namespaces/$namespace/postgresqls/$cluster" |
-  jq -er '.metadata.uid | strings | select(length > 0)')
-export LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX="/$uid"
-exec /dump.sh
 {{- end }}
