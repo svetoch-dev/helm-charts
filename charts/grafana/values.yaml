@@ -22,9 +22,9 @@ ingresses:
       - secretName: gf-tls
         hosts:
           - "gf.{{ .Values.global.env.dns.domain }}"
-  main-mcp:
+  main-api:
     enabled: false
-    name: '{{ include "grafana.fullname" . }}-main-mcp'
+    name: '{{ include "grafana.fullname" . }}-main-api'
     service:
       name: '{{ include "grafana.fullname" . }}-grafana-main-service'
       port: 3000
@@ -35,19 +35,92 @@ ingresses:
       ingress.pomerium.io/timeout: '300s'
       ingress.pomerium.io/allow_public_unauthenticated_access: 'true'
     hosts:
-      - host: "gf-mcp.{{ .Values.global.env.dns.domain }}"
+      - host: "gf-api.{{ .Values.global.env.dns.domain }}"
         paths:
           - path: /api
             pathType: Prefix
     tls:
+      - secretName: gf-api-tls
+        hosts:
+          - "gf-api.{{ .Values.global.env.dns.domain }}"
+
+grafana-mcp:
+  enabled: false
+  replicaCount: 2
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/instance: '{{ .Release.Name }}'
+                app.kubernetes.io/name: '{{ include "common.name" . }}'
+            topologyKey: kubernetes.io/hostname
+  image:
+    repository: docker.io/grafana/mcp-grafana
+    tag: "2.7.0"
+  command:
+    - /app/mcp-grafana
+  args:
+    - --transport=streamable-http
+    - --address=0.0.0.0:8000
+    - "--allowed-hosts"
+    - "*"
+    # Kubelet sends the pod IP as Host, which the MCP listener rejects.
+    - --healthz-address=0.0.0.0:8001
+  automountServiceAccountToken: false
+  serviceAccount:
+    create: false
+  ports:
+    - name: http
+      containerPort: 8000
+    - name: healthz
+      containerPort: 8001
+  readinessProbe:
+    httpGet:
+      path: /healthz
+      port: healthz
+  environment:
+    - name: GRAFANA_URL
+      value: 'http://{{ .Release.Name }}-grafana-main-service:3000'
+    - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: mcp
+          key: token
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  ingress:
+    enabled: true
+    className: pomerium
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-pomerium
+      ingress.pomerium.io/mcp_server: 'true'
+      ingress.pomerium.io/policy: |
+        {{- tpl .Values.global.pomerium.policy.default $ | indent 2 }}
+    hosts:
+      - host: 'gf-mcp.{{ .Values.global.env.dns.domain }}'
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
       - secretName: gf-mcp-tls
         hosts:
-          - "gf-mcp.{{ .Values.global.env.dns.domain }}"
+          - 'gf-mcp.{{ .Values.global.env.dns.domain }}'
 
 fluentbit-filters:
   enabled: false
   labels:
     fluentbit: "main"
+  clusterParsers:
+    grafana-mcp:
+      logFmt: {}
   clusterFilters:
     grafana:
       match: kube.pods.grafana.*
@@ -56,6 +129,15 @@ fluentbit-filters:
         - modify:
             rules:
               - remove: dsUID
+    grafana-mcp:
+      match: 'kube.pods.{{ .Release.Namespace }}.*.grafana-mcp.*'
+      # Parse before the shared pod filter normalizes level and adds Kubernetes metadata.
+      ordinal: 99
+      filters:
+        - parser:
+            keyName: log
+            parser: '{{ include "fluentbit-operated.fullname" . }}-grafana-mcp'
+            reserveData: true
 
 grafana-operator:
   enabled: false
@@ -154,7 +236,14 @@ datasource:
 
 serviceaccount:
   enabled: false
-  grafanaServiceAccounts: {}
+  grafanaServiceAccounts:
+    mcp:
+      enabled: true
+      instanceName: '{{ .Release.Name }}-grafana-main'
+      role: Viewer
+      tokens:
+        - name: mcp
+          secretName: mcp
 
 dashboard:
   enabled: false

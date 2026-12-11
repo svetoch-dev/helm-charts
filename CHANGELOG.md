@@ -44,6 +44,9 @@ Features:
   * update v3.5.1 -> v3.6.3.
   * update upstream chart 10.9.6 -> 10.18.2, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
+  * run Grafana MCP with two replicas by default and prefer scheduling them on separate nodes.
+  * parse Grafana MCP logfmt output into structured fields through the optional Fluent Bit integration.
+  * add an opt-in Grafana MCP server using `app/common` 0.1.0 and `grafana/mcp-grafana` 2.7.0, with read-only tools and a Pomerium-protected TLS endpoint at `/mcp`.
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
   * update Grafana image 12.4.13 -> 12.4.15.
   * add new `RMQ` panel `Quorum Queue Members per Queue`.
@@ -68,6 +71,7 @@ Features:
 * `chart_deps/app/core`: support StatefulSet service identity and update settings, and templated YAML argument lists + envFrom support for podTemplate
 
 Fixes:
+* `grafana`: serve MCP readiness checks on a dedicated health port so kubelet's pod-IP Host header is accepted.
 * `rabbitmq`:
   * enable continuous membership reconciliation for quorum queues with a target of 3 replicas and a 60-second interval.
   * explicitly serve Topology Operator metrics over HTTP without authentication to match the existing probes and ServiceMonitor.
@@ -75,6 +79,7 @@ Fixes:
   * align Cluster Operator RBAC with upstream 2.23.3, adding missing patch permissions and deletion of roles and rolebindings.
 * `fluent`:
   * accept GCP log timestamps without fractional seconds in the JSON parser.
+* `chart_deps/fluent/fluentbit/lib`: render logfmt configuration with the Fluent Operator API field name, including empty configurations.
 * `pomerium`:
   * align controller RBAC with 0.34.0 for certificate management and resource patching; add namespaced lease permissions/
 * `loki`:
