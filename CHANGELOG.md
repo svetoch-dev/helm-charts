@@ -64,6 +64,7 @@ Enhancements:
   * update the default image for the generated `argocd-main` application v3.5.3 -> v3.6.4 and the CRDs v3.5.1 -> v3.6.4.
   * update upstream chart 10.9.6 -> 10.20.9, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
+  * add an opt-in Grafana MCP server using `app/common` 0.1.0 and `grafana/mcp-grafana` 2.7.0, with read-only tools and a Pomerium-protected TLS endpoint at `/mcp`.
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
   * update Grafana image 12.4.13 -> 12.4.15.
 * `prometheus`:
