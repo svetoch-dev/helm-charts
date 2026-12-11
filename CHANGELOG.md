@@ -62,7 +62,7 @@ Enhancements:
   * update the CRD bundle v0.34.0 -> v0.34.2.
 * `argocd`:
   * update the default image for the generated `argocd-main` application v3.5.3 -> v3.6.4 and the CRDs v3.5.1 -> v3.6.4.
-  * update upstream chart 10.9.6 -> 10.20.4, pulled from `oci://ghcr.io/argoproj/argo-helm`.
+  * update upstream chart 10.9.6 -> 10.20.9, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
   * update Grafana image 12.4.13 -> 12.4.15.
