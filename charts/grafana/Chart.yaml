@@ -22,6 +22,11 @@ dependencies:
     repository: file://../chart_deps/grafana/grafana-operated
     alias: grafana-main
     condition: grafana-main.enabled
+  - name: common
+    version: 0.1.0
+    repository: file://../chart_deps/app/common/
+    alias: grafana-mcp
+    condition: grafana-mcp.enabled
   #https://github.com/grafana/grafana-operator/tree/master/deploy/helm/grafana-operator
   - name: grafana-operator
     version: 5.26.0
