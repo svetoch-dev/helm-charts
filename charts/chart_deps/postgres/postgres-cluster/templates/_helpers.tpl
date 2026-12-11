@@ -169,12 +169,12 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- $vedro := .Values.vedro -}}
 {{- $cloud := .Values.global.env.cloud -}}
 {{- $storage := $cloud.buckets.type -}}
-{{- $overrides := $vedro.walEnv | default dict -}}
-{{- if hasKey $overrides $storage }}
-{{- with index $overrides $storage }}
+{{- if hasKey $vedro "walEnv" }}
+{{- with $vedro.walEnv }}
 {{ toYaml . }}
 {{- end }}
-{{- else if eq $storage "gcs" }}
+{{- else }}
+{{- if eq $storage "gcs" }}
 - name: WAL_GS_BUCKET
   value: {{ tpl $vedro.buckets.wal.name . | quote }}
 {{- else if eq $storage "s3" }}
@@ -184,11 +184,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: {{ tpl $vedro.walS3Endpoint . | quote }}
 {{- end }}
 {{- if and (eq $storage "s3") (has $cloud.name .Values.global.vedro.principals.staticCredsClouds) }}
-{{- if hasKey $vedro "s3CredentialsEnv" }}
-{{- with $vedro.s3CredentialsEnv }}
-{{ toYaml . }}
-{{- end }}
-{{- else }}
 {{- $secret := tpl .Values.global.vedro.principals.default.secretName . }}
 {{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" }}
 - name: {{ . }}

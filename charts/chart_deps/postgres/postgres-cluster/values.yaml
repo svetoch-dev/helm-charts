@@ -209,7 +209,7 @@ vedro:
   enabled: true
   # Endpoint used for WAL archiving and recovery.
   walS3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
-  # Override the default WAL environment with walEnv.<storage> or s3CredentialsEnv.
+  # Optional full replacement for all WAL environment variables, including credentials; [] omits them.
   providers:
     postgres:
       name: '{{ printf "%s-pg" .Release.Name }}'
