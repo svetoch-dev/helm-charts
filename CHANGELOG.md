@@ -44,6 +44,8 @@ Features:
   * update v3.5.1 -> v3.6.3.
   * update upstream chart 10.9.6 -> 10.18.2, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
+  * run Grafana MCP with two replicas by default and prefer scheduling them on separate nodes.
+  * parse Grafana MCP logfmt output into structured fields through the optional Fluent Bit integration.
   * add an opt-in Grafana MCP server using `app/common` 0.1.0 and `grafana/mcp-grafana` 2.7.0, with read-only tools and a Pomerium-protected TLS endpoint at `/mcp`.
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
   * update Grafana image 12.4.13 -> 12.4.15.
@@ -77,6 +79,7 @@ Fixes:
   * align Cluster Operator RBAC with upstream 2.23.3, adding missing patch permissions and deletion of roles and rolebindings.
 * `fluent`:
   * accept GCP log timestamps without fractional seconds in the JSON parser.
+* `chart_deps/fluent/fluentbit/lib`: render logfmt configuration with the Fluent Operator API field name, including empty configurations.
 * `pomerium`:
   * align controller RBAC with 0.34.0 for certificate management and resource patching; add namespaced lease permissions/
 * `loki`:
