@@ -20,9 +20,9 @@ spec:
   json:
   {{- tpl (toYaml .) $ | nindent 4 }}
   {{- end }}
-  {{- with $obj.logFmt }}
-  logFmt:
-  {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- if kindIs "map" $obj.logFmt }}
+  logfmt:
+  {{- tpl (toYaml $obj.logFmt) $ | nindent 4 }}
   {{- end }}
   {{- with $obj.ltsv }}
   ltsv:
