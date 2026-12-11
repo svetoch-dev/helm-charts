@@ -232,9 +232,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: spilo
 - name: LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX
   value: ""
-{{- end }}
-
-{{- define "postgres-cluster.logicalBackupS3Env" -}}
+{{- if eq .Values.global.env.cloud.buckets.type "s3" }}
 - name: LOGICAL_BACKUP_S3_ENDPOINT
   value: {{ tpl .Values.logicalBackup.s3Endpoint . | quote }}
 - name: LOGICAL_BACKUP_S3_REGION
@@ -243,4 +241,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: ""
 - name: LOGICAL_BACKUP_S3_RETENTION_TIME
   value: ""
+{{- if has .Values.global.env.cloud.name .Values.global.vedro.principals.staticCredsClouds }}
+{{- $secret := tpl .Values.global.vedro.principals.default.secretName . }}
+{{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" }}
+- name: {{ . }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret | quote }}
+      key: {{ . }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- end }}

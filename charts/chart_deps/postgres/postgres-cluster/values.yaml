@@ -58,9 +58,9 @@ logicalBackup:
   database: postgres
   credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
   s3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
-  # Set env to replace all base CronJob environment variables.
-  # Set s3Env to replace all additional S3 variables. Use [] to omit them.
-  # To change only the S3 endpoint, set s3Endpoint above.
+  # Optional full replacement for all CronJob environment variables; [] omits them.
+  # Include credential refs when overriding on static-credential S3 clouds.
+  # To change only the generated S3 endpoint, set s3Endpoint above.
   enabled: false
   schedule: "30 00 * * *"
 connectionPooler: {}
