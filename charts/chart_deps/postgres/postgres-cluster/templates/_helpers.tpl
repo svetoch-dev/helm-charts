@@ -201,6 +201,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{- define "postgres-cluster.logicalBackupEnv" -}}
+{{- $backup := .Values.logicalBackup -}}
+{{- if hasKey $backup "env" -}}
+{{- toYaml ($backup.env | default list) }}
+{{- else -}}
 - name: SCOPE
   value: {{ include "postgres-cluster.fullname" . | quote }}
 - name: CLUSTER_NAME_LABEL
@@ -249,6 +253,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
     secretKeyRef:
       name: {{ $secret | quote }}
       key: {{ . }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}

@@ -7,9 +7,6 @@
 {{- $cronjob := deepCopy $backup }}
 {{- $_ := set $cronjob "name" $name }}
 {{- $_ := set $cronjob "serviceAccountName" $serviceAccount }}
-{{- $env := $backup.env }}
-{{- if not (hasKey $backup "env") }}
-  {{- $env = include "postgres-cluster.logicalBackupEnv" . | fromYamlArray }}
-{{- end }}
+{{- $env := include "postgres-cluster.logicalBackupEnv" . | fromYamlArray }}
 {{- include "core.cronjob" (list . $labels (set $cronjob "env" $env)) }}
 {{- end }}
