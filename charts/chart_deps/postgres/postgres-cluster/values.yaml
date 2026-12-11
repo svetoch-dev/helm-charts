@@ -8,6 +8,13 @@ global:
         secretName: '{{ printf "%s-pg-backup" .Release.Name }}'
         k8sServiceAccount: '{{ .Values.global.postgres.podServiceAccountName }}'
 
+serviceAccount:
+  # Set create to false to use an existing Workload Identity service account.
+  create: true
+  # Must match global.postgres.podServiceAccountName.
+  name: '{{ .Values.global.postgres.podServiceAccountName }}'
+  annotations: {}
+
 replicas: 2
 users: {}
 dockerImage: '{{ .Values.global.env.registry.url }}/spilo:v18.4.1-p2-1'
