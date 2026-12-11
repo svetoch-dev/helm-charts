@@ -1,6 +1,23 @@
+global:
+  postgres:
+    # Must match the Postgres operator's podServiceAccount.name.
+    podServiceAccountName: postgres
+  vedro:
+    principals:
+      default:
+        secretName: '{{ printf "%s-pg-backup" .Release.Name }}'
+        k8sServiceAccount: '{{ .Values.global.postgres.podServiceAccountName }}'
+
+serviceAccount:
+  # Set create to false to use an existing ServiceAccount.
+  create: true
+  # Must match global.postgres.podServiceAccountName.
+  name: '{{ .Values.global.postgres.podServiceAccountName }}'
+  annotations: {}
+
 replicas: 2
 users: {}
-dockerImage: ""
+dockerImage: '{{ .Values.global.env.registry.url }}/spilo:v18.4.1-p2-1'
 databases: {}
 preparedDatabases: {}
 postgresql:
@@ -23,13 +40,43 @@ tolerations: {}
 resources: {}
 patroni: {}
 logicalBackup:
+  role:
+    enabled: true
+    name: '{{ include "postgres-cluster.logicalBackupName" . }}'
+    rules:
+      - apiGroups: [""]
+        resources: [pods]
+        verbs: [list]
+    serviceAccount:
+      name: '{{ .Values.global.postgres.podServiceAccountName }}'
+      namespace: '{{ .Release.Namespace }}'
+  concurrencyPolicy: Forbid
+  restartPolicy: Never
+  containerName: logical-backup
+  image: ghcr.io/zalando/postgres-operator/logical-backup:v2.0.3
+  resources:
+    requests:
+      cpu: 300m
+      memory: 300Mi
+    limits:
+      memory: 500Mi
+  clusterNameLabel: cluster-name
+  username: postgres
+  database: postgres
+  pgPort: 5432
+  sslMode: require
+  credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
+  s3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
+  # Optional full replacement for all CronJob environment variables; [] omits them.
+  # Include credential refs when overriding on static-credential S3 clouds.
+  # To change only the generated S3 endpoint, set s3Endpoint above.
   enabled: false
   schedule: "30 00 * * *"
 connectionPooler: {}
 sidecars: {}
 defaultSidecars:
   enabled: false
-  pgExporterImage: "{{ $.Values.global.env.registry.url}}/postgres-exporter:v0.18.1-2"
+  pgExporterImage: "{{ $.Values.global.env.registry.url}}/postgres-exporter:v0.21.1-1"
 teamId: "main"
 nodeAffinity: {}
 podMonitor:
@@ -42,13 +89,13 @@ podMonitor:
 fluentbit:
   enabled: false
   additionalVolumes:
-  - name: fluent-bit-config
-    targetContainers:
-    - fluent-bit
-    volumeSource:
-      secret:
-        secretName: '{{ include "postgres-cluster.fullname" $}}-fluentbit-config'
-    mountPath: /fluent-bit/config
+    - name: fluent-bit-config
+      targetContainers:
+        - fluent-bit
+      volumeSource:
+        secret:
+          secretName: '{{ include "postgres-cluster.fullname" $}}-fluentbit-config'
+      mountPath: /fluent-bit/config
   configs:
     http_server: true
   metricsEndpoints:
@@ -59,10 +106,10 @@ fluentbit:
   # All fields must be filled in carefully. pod manifests in kind: postgresql must fully comply with pod manifests in kind: Pod (for example, apiVersion: v1 in variables should not be skipped)
     fluentbit:
       name: 'fluent-bit'
-      image: 'ghcr.io/fluent/fluent-operator/fluent-bit:5.2.0-debug@sha256:9e17bad6f05f309577360dca3de92dfb57a5c6718c8f7fb8c9da20959392b819'
+      image: 'ghcr.io/fluent/fluent-operator/fluent-bit:5.2.1-debug@sha256:cc93552bed785ed19a6c709e8337735284638d05e4841ae19905752cbb91a747'
       ports:
-      - containerPort: 2020
-        name: metrics-fluentb
+        - containerPort: 2020
+          name: metrics-fluentb
       resources:
         limits:
           cpu: 500m
@@ -99,33 +146,33 @@ fluentbit:
       buffer_chunk_size: 128k
       buffer_max_size: 128k
   filters:
-  - name: parser
-    match: '*'
-    key_name: log
-    parser: json
-  - name: modify
-    match: '*'
-    hard_rename:
-    - error_severity level
-    - ps session_state
-  - name: lua
-    match: "*"
-    code: |
-      function level_lower_case(tag, timestamp, record)
-          local lvl = record["level"]
-          if not lvl then return 0, timestamp, record end
-          if lvl == "WARNING" then
-              record["level"] = "warn"
-          elseif lvl == "LOG" or lvl == "INFO" or lvl == "NOTICE"  then
-              record["level"] = "info"
-          elseif string.find(lvl, "DEBUG") then
-              record["level"] = "debug"
-          else
-              record["level"] = string.lower(tostring(lvl))
-          end
-          return 1, timestamp, record
-      end
-    call: level_lower_case
+    - name: parser
+      match: '*'
+      key_name: log
+      parser: json
+    - name: modify
+      match: '*'
+      hard_rename:
+        - error_severity level
+        - ps session_state
+    - name: lua
+      match: "*"
+      code: |
+        function level_lower_case(tag, timestamp, record)
+            local lvl = record["level"]
+            if not lvl then return 0, timestamp, record end
+            if lvl == "WARNING" then
+                record["level"] = "warn"
+            elseif lvl == "LOG" or lvl == "INFO" or lvl == "NOTICE"  then
+                record["level"] = "info"
+            elseif string.find(lvl, "DEBUG") then
+                record["level"] = "debug"
+            else
+                record["level"] = string.lower(tostring(lvl))
+            end
+            return 1, timestamp, record
+        end
+      call: level_lower_case
   parsers:
     json:
       name: json
@@ -165,3 +212,63 @@ prometheus-rules:
             enabled: false
             source: "postgres-exporter"
             query: '{namespace="{{ $.Release.Namespace }}", job=~"{{ $.Release.Namespace }}/{{ .Release.Name }}.*$"}'
+
+# Backup storage configuration for GCS and S3.
+vedro:
+  enabled: true
+  # Endpoint used for WAL archiving and recovery.
+  walS3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
+  # Optional full replacement for all WAL environment variables, including credentials; [] omits them.
+  providers:
+    postgres:
+      name: '{{ printf "%s-pg" .Release.Name }}'
+      type: '{{ .Values.global.env.cloud.name }}'
+      projectId: '{{ tpl .Values.global.vedro.providers.default.projectId $ }}'
+      region: '{{ tpl .Values.global.vedro.providers.default.region $ }}'
+      method: WorkloadIdentity
+      usagePolicy:
+        allowedNamespaces:
+          names: ['{{ .Release.Namespace }}']
+        bucketPolicy:
+          allowedNamePatterns:
+            - '^{{ regexQuoteMeta (tpl .Values.buckets.wal.name $) }}$'
+            - '^{{ regexQuoteMeta (tpl (index .Values.buckets "logical-backup").name $) }}$'
+        principalPolicy:
+          allowManaged: true
+          allowReferences: false
+          allowedKinds: [ServiceAccount]
+          allowedNamePatterns:
+            - '^{{ regexQuoteMeta (tpl .Values.principals.postgres.managed.name $) }}$'
+  principals:
+    postgres:
+      provider: '{{ printf "%s-pg" .Release.Name }}'
+      kind: ServiceAccount
+      type: Managed
+      managed:
+        # Override for release names that do not meet cloud service account ID limits.
+        name: '{{ .Release.Name }}'
+        deletionPolicy: Retain
+      auth: '{{ tpl .Values.global.vedro.principals.default.auth $ }}'
+  buckets:
+    wal:
+      name: '{{ printf "%s-%s-pg-wal" .Values.global.company.name .Release.Name }}'
+      labels: |-
+        bucket_name: {{ tpl .Values.buckets.wal.name $ }}
+      provider: '{{ printf "%s-pg" .Release.Name }}'
+      location: '{{ tpl .Values.global.vedro.buckets.default.location $ }}'
+      deletionPolicy: Retain
+      objAdmins:
+        - name: postgres
+    logical-backup:
+      name: '{{ printf "%s-%s-pg-backup" .Values.global.company.name .Release.Name }}'
+      labels: |-
+        bucket_name: {{ tpl (index .Values.buckets "logical-backup").name $ }}
+      provider: '{{ printf "%s-pg" .Release.Name }}'
+      location: '{{ tpl .Values.global.vedro.buckets.default.location $ }}'
+      deletionPolicy: Retain
+      lifecycle:
+        rules:
+          - ageDays: 60
+            action: Delete
+      objAdmins:
+        - name: postgres

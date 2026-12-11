@@ -13,22 +13,17 @@ postgres-operator:
       cpu: 10m
       memory: 35Mi
   configAwsOrGcp:
-    wal_gs_bucket: "{{ .Values.global.company.name }}-postgres-{{ .Values.global.env.short_name }}"
+    wal_gs_bucket: '{{ .Values.global.company.name }}-postgres-{{ .Values.global.env.short_name }}'
   configLogicalBackup:
     logical_backup_provider: "{{ .Values.global.env.cloud.buckets.type }}"
-    logical_backup_s3_bucket: "{{ .Values.global.company.name }}-postgres-backup-{{ .Values.global.env.short_name }}"
-    logical_backup_docker_image: "ghcr.io/zalando/postgres-operator/logical-backup:v1.15.1"
-  # resources for logical backup pod, if empty configPostgresPodResources will be used
-    logical_backup_cpu_request: 300m
-    logical_backup_memory_limit: 500Mi
-    logical_backup_memory_request: 300Mi
+    logical_backup_s3_bucket: ''
   configGeneral:
     enable_crd_registration: false
-    docker_image: "{{ .Values.global.env.registry.url}}/spilo:v17.4-p3-1"
+    docker_image: "{{ .Values.global.env.registry.url}}/spilo:v18.4.1-p2-1"
     kubernetes_use_configmaps: true
   configPostgresPodResources:
     default_cpu_limit: "0"
-    min_cpu_limit: ""
+    min_cpu_limit: null
   configMajorVersionUpgrade:
     major_version_upgrade_mode: "off"
     target_major_version: '17'
@@ -106,6 +101,8 @@ pgadmin:
 
 postgres-main:
   enabled: false
+  vedro:
+    enabled: false
   defaultSidecars:
     enabled: true
   podMonitor:

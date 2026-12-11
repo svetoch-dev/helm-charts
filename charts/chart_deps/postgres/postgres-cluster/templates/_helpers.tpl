@@ -1,4 +1,10 @@
 {{/* vim: set filetype=mustache: */}}
+{{- define "postgres-cluster.defaultS3Endpoint" -}}
+{{- if eq .Values.global.env.cloud.name "yc" -}}
+https://storage.yandexcloud.net
+{{- end -}}
+{{- end -}}
+
 {{/*
 Expand the name of the chart.
 */}}
@@ -157,4 +163,98 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   {{- with .Values.additionalVolumes }}
   {{- tpl (toYaml .) $ | nindent 2 }}
   {{- end }}
+{{- end }}
+
+{{- define "postgres-cluster.walEnv" -}}
+{{- $vedro := .Values.vedro -}}
+{{- $cloud := .Values.global.env.cloud -}}
+{{- $storage := $cloud.buckets.type -}}
+{{- if hasKey $vedro "walEnv" }}
+{{- with $vedro.walEnv }}
+{{ toYaml . }}
+{{- end }}
+{{- else }}
+{{- if eq $storage "gcs" }}
+- name: WAL_GS_BUCKET
+  value: {{ tpl $vedro.buckets.wal.name . | quote }}
+{{- else if eq $storage "s3" }}
+- name: WAL_S3_BUCKET
+  value: {{ tpl $vedro.buckets.wal.name . | quote }}
+- name: AWS_ENDPOINT
+  value: {{ tpl $vedro.walS3Endpoint . | quote }}
+{{- end }}
+{{- if and (eq $storage "s3") (has $cloud.name .Values.global.vedro.principals.staticCredsClouds) }}
+{{- $secret := tpl .Values.global.vedro.principals.default.secretName . }}
+{{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" }}
+- name: {{ . }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret | quote }}
+      key: {{ . }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- define "postgres-cluster.logicalBackupName" -}}
+{{- printf "%s-backup" (include "postgres-cluster.fullname" . | trunc 45 | trimSuffix "-") -}}
+{{- end }}
+
+{{- define "postgres-cluster.logicalBackupEnv" -}}
+{{- $backup := .Values.logicalBackup -}}
+{{- if hasKey $backup "env" -}}
+{{- toYaml ($backup.env | default list) }}
+{{- else -}}
+- name: SCOPE
+  value: {{ include "postgres-cluster.fullname" . | quote }}
+- name: CLUSTER_NAME_LABEL
+  value: {{ .Values.logicalBackup.clusterNameLabel | quote }}
+- name: POD_NAMESPACE
+  valueFrom:
+    fieldRef:
+      fieldPath: metadata.namespace
+- name: PG_VERSION
+  value: {{ .Values.postgresql.version | default "" | quote }}
+- name: PGPORT
+  value: {{ .Values.logicalBackup.pgPort | quote }}
+- name: PGUSER
+  value: {{ .Values.logicalBackup.username | quote }}
+- name: PGDATABASE
+  value: {{ .Values.logicalBackup.database | quote }}
+- name: PGSSLMODE
+  value: {{ .Values.logicalBackup.sslMode | quote }}
+- name: PGPASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ tpl .Values.logicalBackup.credentialsSecretName . | quote }}
+      key: password
+- name: LOGICAL_BACKUP_PROVIDER
+  value: {{ .Values.global.env.cloud.buckets.type | quote }}
+- name: LOGICAL_BACKUP_S3_BUCKET
+  value: {{ tpl (index .Values.vedro.buckets "logical-backup").name . | quote }}
+- name: LOGICAL_BACKUP_S3_BUCKET_PREFIX
+  value: spilo
+- name: LOGICAL_BACKUP_S3_BUCKET_SCOPE_SUFFIX
+  value: ""
+{{- if eq .Values.global.env.cloud.buckets.type "s3" }}
+- name: LOGICAL_BACKUP_S3_ENDPOINT
+  value: {{ tpl .Values.logicalBackup.s3Endpoint . | quote }}
+- name: LOGICAL_BACKUP_S3_REGION
+  value: {{ .Values.global.env.cloud.location.region | default "" | quote }}
+- name: LOGICAL_BACKUP_S3_SSE
+  value: ""
+- name: LOGICAL_BACKUP_S3_RETENTION_TIME
+  value: ""
+{{- if has .Values.global.env.cloud.name .Values.global.vedro.principals.staticCredsClouds }}
+{{- $secret := tpl .Values.global.vedro.principals.default.secretName . }}
+{{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" }}
+- name: {{ . }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret | quote }}
+      key: {{ . }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- end }}
