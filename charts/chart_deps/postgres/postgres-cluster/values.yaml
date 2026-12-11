@@ -9,7 +9,7 @@ global:
         k8sServiceAccount: '{{ .Values.global.postgres.podServiceAccountName }}'
 
 serviceAccount:
-  # Set create to false to use an existing Workload Identity service account.
+  # Set create to false to use an existing ServiceAccount.
   create: true
   # Must match global.postgres.podServiceAccountName.
   name: '{{ .Values.global.postgres.podServiceAccountName }}'
