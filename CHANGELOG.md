@@ -69,6 +69,7 @@ Features:
 * `chart_deps/app/core`: support StatefulSet service identity and update settings, and templated YAML argument lists + envFrom support for podTemplate
 
 Fixes:
+* `grafana`: serve MCP readiness checks on a dedicated health port so kubelet's pod-IP Host header is accepted.
 * `rabbitmq`:
   * enable continuous membership reconciliation for quorum queues with a target of 3 replicas and a 60-second interval.
   * explicitly serve Topology Operator metrics over HTTP without authentication to match the existing probes and ServiceMonitor.
