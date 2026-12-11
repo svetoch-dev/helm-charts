@@ -48,6 +48,7 @@ Enhancements:
 * `gha-operator`/`gha-runner`:
   * update charts and CRDs 0.14.2 -> 0.15.1.
   * `gha-runner` use imagePullPolicy: Always
+  * pin `gha-runner` image `2.338.2` and set digest.
 * `gl-runner`: update chart 0.85.0 -> 0.95.0
 * `gitlab`: update chart 10.2.0 -> 10.6.1
 * `konghq`:
