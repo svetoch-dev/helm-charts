@@ -213,7 +213,7 @@ prometheus-rules:
             source: "postgres-exporter"
             query: '{namespace="{{ $.Release.Namespace }}", job=~"{{ $.Release.Namespace }}/{{ .Release.Name }}.*$"}'
 
-# Backup storage for GCS and S3. Set vedro.enabled=false on existing clusters until migration.
+# Backup storage configuration for GCS and S3.
 vedro:
   enabled: true
   # Endpoint used for WAL archiving and recovery.
