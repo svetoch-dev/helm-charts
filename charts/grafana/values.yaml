@@ -54,6 +54,8 @@ grafana-mcp:
   args:
     - --transport=streamable-http
     - --address=0.0.0.0:8000
+    - "--allowed-hosts"
+    - "*"
     # Kubelet sends the pod IP as Host, which the MCP listener rejects.
     - --healthz-address=0.0.0.0:8001
   automountServiceAccountToken: false
