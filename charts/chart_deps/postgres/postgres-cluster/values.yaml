@@ -63,6 +63,8 @@ logicalBackup:
   clusterNameLabel: cluster-name
   username: postgres
   database: postgres
+  pgPort: 5432
+  sslMode: require
   credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
   s3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
   # Optional full replacement for all CronJob environment variables; [] omits them.

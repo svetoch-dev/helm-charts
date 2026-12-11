@@ -212,13 +212,13 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 - name: PG_VERSION
   value: {{ .Values.postgresql.version | default "" | quote }}
 - name: PGPORT
-  value: "5432"
+  value: {{ .Values.logicalBackup.pgPort | quote }}
 - name: PGUSER
   value: {{ .Values.logicalBackup.username | quote }}
 - name: PGDATABASE
   value: {{ .Values.logicalBackup.database | quote }}
 - name: PGSSLMODE
-  value: require
+  value: {{ .Values.logicalBackup.sslMode | quote }}
 - name: PGPASSWORD
   valueFrom:
     secretKeyRef:
