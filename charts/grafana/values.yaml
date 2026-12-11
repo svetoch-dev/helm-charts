@@ -60,10 +60,6 @@ grafana-mcp:
   ports:
     - name: http
       containerPort: 8000
-  readinessProbe:
-    httpGet:
-      path: /healthz
-      port: http
   environment:
     - name: GRAFANA_URL
       value: 'http://{{ .Release.Name }}-grafana-main-service:3000'
