@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-CRDS_VERSION="v3.6.3"
+CRDS_VERSION="v3.6.4"
 
 for file in `ls | grep -E 'yml|yaml'`
 do

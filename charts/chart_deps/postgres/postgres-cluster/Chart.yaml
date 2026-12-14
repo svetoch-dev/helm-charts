@@ -13,3 +13,10 @@ dependencies:
     repository: file://../../prometheus/prometheus-rules
     alias: prometheus-rules
     condition: prometheus-rules.enabled
+  - name: vedro
+    version: 0.2.3
+    repository: oci://ghcr.io/svetoch-dev/charts
+    condition: vedro.enabled
+  - name: core
+    version: 0.1.0
+    repository: file://../../app/core
