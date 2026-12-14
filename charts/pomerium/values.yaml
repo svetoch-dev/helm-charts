@@ -1,7 +1,7 @@
 global:
   image:
     repository: ghcr.io/svetoch-dev/pomerium-ingress-controller
-    tag: v0.34.1-leak.2@sha256:02745b16e8d59a6d940310abf43dacff629feef6602ae43123c9fdac7883423b
+    tag: v0.34.3@sha256:6302c2bec4fa88a55e9c935e7a5a103337192a1d3673e0317e4567257ea6028c
 
 
 ingressClassName: '{{ .Values.global.ingress.class }}'
