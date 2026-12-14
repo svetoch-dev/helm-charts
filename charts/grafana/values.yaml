@@ -157,6 +157,20 @@ grafana-main:
   version: "12.4.15"
   selector:
     grafana: main
+  persistentVolumeClaim:
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+  volumeMounts:
+    - mountPath: /var/lib/grafana
+      name: grafana-data
+  volumes:
+    - name: grafana-data
+      persistentVolumeClaim:
+        claimName: '{{ include "grafana-operated.fullname" $ }}-pvc'
   config:
     log:
       mode: console
