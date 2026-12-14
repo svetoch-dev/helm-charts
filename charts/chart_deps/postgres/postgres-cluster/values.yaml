@@ -32,7 +32,8 @@ postgresql:
     log_rotation_age: '1d'
     log_rotation_size: '0'
     log_truncate_on_rotation: 'off'
-env: {}
+# Add PostgreSQL variables or override generated WAL entries by name.
+env: []
 volume: {}
 podAnnotations: {}
 serviceAnnotations: {}
@@ -65,11 +66,8 @@ logicalBackup:
   database: postgres
   pgPort: 5432
   sslMode: require
-  credentialsSecretName: '{{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) }}'
-  s3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
-  # Optional full replacement for all CronJob environment variables; [] omits them.
-  # Include credential refs when overriding on static-credential S3 clouds.
-  # To change only the generated S3 endpoint, set s3Endpoint above.
+  # Add or override CronJob variables by name, including PGPASSWORD via valueFrom.
+  env: []
   enabled: false
   schedule: "30 00 * * *"
 connectionPooler: {}
@@ -216,9 +214,6 @@ prometheus-rules:
 # Backup storage configuration for GCS and S3.
 vedro:
   enabled: true
-  # Endpoint used for WAL archiving and recovery.
-  walS3Endpoint: '{{ include "postgres-cluster.defaultS3Endpoint" . }}'
-  # Optional full replacement for all WAL environment variables, including credentials; [] omits them.
   providers:
     postgres:
       name: '{{ printf "%s-pg" .Release.Name }}'

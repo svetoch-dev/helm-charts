@@ -165,15 +165,21 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   {{- end }}
 {{- end }}
 
+{{/* Keep the last entry per name. Ranging over the map sorts by name. */}}
+{{- define "postgres-cluster.mergeEnv" -}}
+{{- $env := dict -}}
+{{- range . -}}
+  {{- $_ := set $env .name . -}}
+{{- end -}}
+{{- range $env }}
+{{ toYaml (list .) }}
+{{- end -}}
+{{- end -}}
+
 {{- define "postgres-cluster.walEnv" -}}
 {{- $vedro := .Values.vedro -}}
 {{- $cloud := .Values.global.env.cloud -}}
 {{- $storage := $cloud.buckets.type -}}
-{{- if hasKey $vedro "walEnv" }}
-{{- with $vedro.walEnv }}
-{{ toYaml . }}
-{{- end }}
-{{- else }}
 {{- if eq $storage "gcs" }}
 - name: WAL_GS_BUCKET
   value: {{ tpl $vedro.buckets.wal.name . | quote }}
@@ -181,7 +187,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 - name: WAL_S3_BUCKET
   value: {{ tpl $vedro.buckets.wal.name . | quote }}
 - name: AWS_ENDPOINT
-  value: {{ tpl $vedro.walS3Endpoint . | quote }}
+  value: {{ include "postgres-cluster.defaultS3Endpoint" . | quote }}
 {{- end }}
 {{- if and (eq $storage "s3") (has $cloud.name .Values.global.vedro.principals.staticCredsClouds) }}
 {{- $secret := tpl .Values.global.vedro.principals.default.secretName . }}
@@ -194,17 +200,12 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 {{- end }}
 {{- end }}
-{{- end }}
 
 {{- define "postgres-cluster.logicalBackupName" -}}
 {{- printf "%s-backup" (include "postgres-cluster.fullname" . | trunc 45 | trimSuffix "-") -}}
 {{- end }}
 
 {{- define "postgres-cluster.logicalBackupEnv" -}}
-{{- $backup := .Values.logicalBackup -}}
-{{- if hasKey $backup "env" -}}
-{{- toYaml ($backup.env | default list) }}
-{{- else -}}
 - name: SCOPE
   value: {{ include "postgres-cluster.fullname" . | quote }}
 - name: CLUSTER_NAME_LABEL
@@ -226,7 +227,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 - name: PGPASSWORD
   valueFrom:
     secretKeyRef:
-      name: {{ tpl .Values.logicalBackup.credentialsSecretName . | quote }}
+      name: {{ printf "%s.%s.credentials.postgresql.acid.zalan.do" .Values.logicalBackup.username (include "postgres-cluster.fullname" .) | quote }}
       key: password
 - name: LOGICAL_BACKUP_PROVIDER
   value: {{ .Values.global.env.cloud.buckets.type | quote }}
@@ -238,7 +239,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   value: ""
 {{- if eq .Values.global.env.cloud.buckets.type "s3" }}
 - name: LOGICAL_BACKUP_S3_ENDPOINT
-  value: {{ tpl .Values.logicalBackup.s3Endpoint . | quote }}
+  value: {{ include "postgres-cluster.defaultS3Endpoint" . | quote }}
 - name: LOGICAL_BACKUP_S3_REGION
   value: {{ .Values.global.env.cloud.location.region | default "" | quote }}
 - name: LOGICAL_BACKUP_S3_SSE
@@ -253,7 +254,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
     secretKeyRef:
       name: {{ $secret | quote }}
       key: {{ . }}
-{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
