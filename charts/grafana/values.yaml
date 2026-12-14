@@ -222,6 +222,8 @@ grafana-main:
       value: 'true'
   labels:
     app.kubernetes.io/instance: grafana-{{ .Values.global.env.cloud_short_name }}
+  podSecurityContext:
+    fsGroup: 472
 
 datasource:
   enabled: false
