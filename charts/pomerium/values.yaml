@@ -46,6 +46,9 @@ certificates:
 pomerium:
   name: global
   spec:
+    storage:
+      file:
+        path: /var/lib/pomerium/databroker
     mcpAllowedClientIdDomains:
     - chatgpt.com
     - claude.ai
@@ -100,6 +103,14 @@ gen-secrets:
 
 controller:
   enabled: false
+  strategy:
+    # The file databroker needs one replica and exclusive access during rollouts.
+    type: Recreate
+  pvcs:
+    databroker:
+      storage: 1Gi
+      # Match pomerium.spec.storage.file.path.
+      mountPath: /var/lib/pomerium/databroker
   resources:
     limits:
       cpu: 1
@@ -164,6 +175,7 @@ controller:
     name: metrics
     protocol: TCP
   podSecurityContext:
+    fsGroup: 65532
     runAsGroup: 65532
     runAsNonRoot: true
     runAsUser: 65532
