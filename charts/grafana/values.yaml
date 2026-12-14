@@ -157,6 +157,10 @@ grafana-main:
   version: "12.4.15"
   selector:
     grafana: main
+  deployment:
+    spec:
+      strategy:
+        type: Recreate
   persistentVolumeClaim:
     spec:
       accessModes:
