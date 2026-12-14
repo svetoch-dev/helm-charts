@@ -57,14 +57,14 @@ Enhancements:
   * update CRDs `v3.5.0` -> `v3.5.15`.
   * `external-dns.alpha.kubernetes.io/` -> `external-dns.kubernetes.io/` annotation prefix.
 * `pomerium`:
-  * update the image v0.32.9 -> v0.34.1-leak.2 and use `ghcr.io/svetoch-dev/pomerium-ingress-controller`.
+  * persist pomerium sessions using files + pvc
+  * update v0.32.9 -> v0.34.3; because of how pomerium is licensed now uses ghcr.io/svetoch-dev/pomerium-ingress-controller
   * `external-dns.alpha.kubernetes.io/` -> `external-dns.kubernetes.io/` annotation prefix.
   * update the CRD bundle v0.34.0 -> v0.34.3.
 * `argocd`:
   * update the default image for the generated `argocd-main` application v3.5.3 -> v3.6.4 and the CRDs v3.5.1 -> v3.6.4.
   * update upstream chart 10.9.6 -> 10.20.9, pulled from `oci://ghcr.io/argoproj/argo-helm`.
 * `grafana`:
-  * run Grafana MCP with two replicas by default and prefer scheduling them on separate nodes.
   * parse Grafana MCP logfmt output into structured fields through the optional Fluent Bit integration.
   * add an opt-in Grafana MCP server using `app/common` 0.1.0 and `grafana/mcp-grafana` 2.7.0, with read-only tools and a Pomerium-protected TLS endpoint at `/mcp`.
   * update Grafana Operator chart and CRDs 5.25.0 -> 5.26.0, including the new GrafanaSilence CRD.
