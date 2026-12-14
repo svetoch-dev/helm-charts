@@ -46,7 +46,7 @@ ingresses:
 
 grafana-mcp:
   enabled: false
-  replicaCount: 2
+  replicaCount: 1
   affinity:
     podAntiAffinity:
       preferredDuringSchedulingIgnoredDuringExecution:
