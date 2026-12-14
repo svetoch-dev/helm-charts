@@ -1,7 +1,7 @@
 global:
   image:
     repository: ghcr.io/svetoch-dev/pomerium-ingress-controller
-    tag: v0.34.1-leak.2@sha256:02745b16e8d59a6d940310abf43dacff629feef6602ae43123c9fdac7883423b
+    tag: v0.34.3@sha256:6302c2bec4fa88a55e9c935e7a5a103337192a1d3673e0317e4567257ea6028c
 
 
 ingressClassName: '{{ .Values.global.ingress.class }}'
@@ -46,6 +46,13 @@ certificates:
 pomerium:
   name: global
   spec:
+    storage:
+      file:
+        path: /var/lib/pomerium/databroker
+    mcpAllowedClientIdDomains:
+    - chatgpt.com
+    - claude.ai
+    - opencode.ai
     runtimeFlags:
       product_analytics: false
     authenticate:
@@ -96,6 +103,14 @@ gen-secrets:
 
 controller:
   enabled: false
+  strategy:
+    # The file databroker needs one replica and exclusive access during rollouts.
+    type: Recreate
+  pvcs:
+    databroker:
+      storage: 1Gi
+      # Match pomerium.spec.storage.file.path.
+      mountPath: /var/lib/pomerium/databroker
   resources:
     limits:
       cpu: 1
@@ -160,6 +175,7 @@ controller:
     name: metrics
     protocol: TCP
   podSecurityContext:
+    fsGroup: 65532
     runAsGroup: 65532
     runAsNonRoot: true
     runAsUser: 65532
