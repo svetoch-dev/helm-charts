@@ -53,7 +53,7 @@ spec:
   postgresql:
   {{- tpl (toYaml .) $ | nindent 4 }}
   {{- end }}
-  {{- $env := .Values.env | default list }}
+  {{- $env := .Values.env }}
   {{- if .Values.vedro.enabled }}
     {{- $walEnv := include "postgres-cluster.walEnv" . | fromYamlArray }}
     {{- $env = include "postgres-cluster.mergeEnv" (concat $walEnv $env) | fromYamlArray }}
