@@ -11,6 +11,9 @@ dependencies:
 - name: grafana-operated
   repository: file://../chart_deps/grafana/grafana-operated
   version: 0.1.0
+- name: common
+  repository: file://../chart_deps/app/common/
+  version: 0.1.0
 - name: grafana-operator
   repository: oci://ghcr.io/grafana/helm-charts
   version: 5.26.0
@@ -20,5 +23,5 @@ dependencies:
 - name: fluentbit-operated
   repository: file://../chart_deps/fluent/fluentbit/fluentbit-operated/
   version: 0.1.0
-digest: sha256:2cb9cec8fc5ac5e8a93f9c5755892489f729cba802f40171688ae9e4a25bfe87
-generated: "2026-11-17T12:34:03.36938253Z"
+digest: sha256:f86fd300416d936b2d1aa47430a73712f70ce00448dee16924c3b0c8f6a70521
+generated: "2026-12-11T13:24:59.376401367+03:00"
