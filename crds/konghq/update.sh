@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-CRDS_VERSION="v3.5.14"
+CRDS_VERSION="v3.5.15"
 
 #We download crds from official konghq chart
 #chart version does not match kong ingress version

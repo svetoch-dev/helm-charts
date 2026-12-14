@@ -1,0 +1,13 @@
+{{- if and .Values.vedro.enabled .Values.logicalBackup.enabled }}
+{{- $name := include "postgres-cluster.logicalBackupName" . }}
+{{- $labels := include "postgres-cluster.labels" . | fromYaml }}
+{{- $serviceAccount := .Values.global.postgres.podServiceAccountName }}
+{{- $backup := .Values.logicalBackup }}
+{{- include "core.role" (list . $labels $backup.role) }}
+{{- $cronjob := deepCopy $backup }}
+{{- $_ := set $cronjob "name" $name }}
+{{- $_ := set $cronjob "serviceAccountName" $serviceAccount }}
+{{- $defaults := include "postgres-cluster.logicalBackupEnv" . | fromYamlArray }}
+{{- $env := include "postgres-cluster.mergeEnv" (concat $defaults $backup.env) | fromYamlArray }}
+{{- include "core.cronjob" (list . $labels (set $cronjob "env" $env)) }}
+{{- end }}

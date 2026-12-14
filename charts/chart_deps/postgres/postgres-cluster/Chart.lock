@@ -5,5 +5,11 @@ dependencies:
 - name: prometheus-rules
   repository: file://../../prometheus/prometheus-rules
   version: 0.1.0
-digest: sha256:62a9969443b512c38ddb4d10223098cb766b3f435538844a2844f48a1d51e24a
-generated: "2026-06-03T12:47:46.063719244Z"
+- name: vedro
+  repository: oci://ghcr.io/svetoch-dev/charts
+  version: 0.2.3
+- name: core
+  repository: file://../../app/core
+  version: 0.1.0
+digest: sha256:924358395fb88702a0c11d28b31bfe82f05afe93e30f6794071cb0a1e94fb018
+generated: "2026-12-04T12:56:10.434502952Z"
