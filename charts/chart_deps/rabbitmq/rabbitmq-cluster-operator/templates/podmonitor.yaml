@@ -1,0 +1,8 @@
+{{- range list .Values.clusterOperator .Values.msgTopologyOperator }}
+{{- $labels := include "rmqOperator.labels" (list $ .) | fromYaml }}
+{{- $monitor := deepCopy $.Values.podMonitor }}
+{{- $_ := set $monitor "name" .name }}
+{{- $_ := set $monitor "selectorLabels" (include "rmqOperator.selectorLabels" (list $ .) | fromYaml) }}
+{{- $_ := set $monitor "podMetricsEndpoints" (list (dict "port" .metricsPort)) }}
+{{- include "prometheus.podMonitor" (list $ $labels $monitor) }}
+{{- end }}

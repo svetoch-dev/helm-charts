@@ -1,21 +1,20 @@
-{{- range $user_name, $user_obj := .Values.users }}
-{{- if and $user_obj.enabled }}
-{{- range $vhost_name, $vhost_obj := $user_obj.vhosts }}
+{{- range $name, $user := .Values.users }}
+{{- if $user.enabled }}
+{{- range $vhostName, $vhost := $user.vhosts }}
+---
 apiVersion: rabbitmq.com/v1beta1
 kind: Permission
 metadata:
-  name: {{ $user_name }}-{{ $vhost_name }}
+  name: {{ printf "%s-%s" $name $vhostName | quote }}
+  labels:
+    {{- include "rabbitmq-users.labels" $ | nindent 4 }}
 spec:
-  vhost: {{ $vhost_name }}
+  vhost: {{ $vhostName | quote }}
   userReference:
-    name: {{ $user_name }}
-  {{- with $vhost_obj.permissions }}
+    name: {{ $name | quote }}
   permissions:
-  {{- toYaml . | nindent 4 }}
-  {{- end }}
-  rabbitmqClusterReference:
-    name: {{ tpl ($user_obj.cluster.name) $ }}
-    namespace: {{ $user_obj.cluster.namespace  | default $.Release.Namespace }}
+    {{- required (printf "users.%s.vhosts.%s.permissions is required" $name $vhostName) $vhost.permissions | toYaml | nindent 4 }}
+  {{- include "rabbitmq-users.clusterReference" (list $ $name) | nindent 2 }}
 {{- end }}
 {{- end }}
 {{- end }}

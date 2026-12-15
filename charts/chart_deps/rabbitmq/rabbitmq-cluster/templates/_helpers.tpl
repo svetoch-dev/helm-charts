@@ -42,7 +42,14 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-{{- if .Values.prometheusSelector }}
-{{ tpl (toYaml .Values.prometheusSelector) . }}
-{{- end }}
+{{- end -}}
+
+{{- define "rabbitmq-cluster.resourceLabels" -}}
+{{- $labels := include "rabbitmq-cluster.labels" (index . 0) | fromYaml -}}
+{{- toYaml (merge $labels (index . 1 | default dict)) -}}
+{{- end -}}
+
+{{- define "rabbitmq-cluster.reference" -}}
+rabbitmqClusterReference:
+  name: {{ include "rabbitmq-cluster.fullname" . | quote }}
 {{- end -}}

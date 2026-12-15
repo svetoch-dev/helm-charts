@@ -8,23 +8,18 @@ metadata:
   {{- toYaml . | nindent 4 }}
   {{- end }}
   labels:
-{{- if .Values.labels }}
-{{ toYaml .Values.labels | indent 4 }}
-    {{- include "rabbitmq-cluster.labels" . | nindent 4 }}
-{{- else }}
-    {{- include "rabbitmq-cluster.labels" . | nindent 4 }}
-{{- end }}
+    {{- include "rabbitmq-cluster.resourceLabels" (list . .Values.labels) | nindent 4 }}
 spec:
   {{- with .Values.image }}
   image: {{ . }}
   {{- end }}
-  replicas: {{ .Values.replicas | default "1" }}
+  replicas: {{ .Values.replicas }}
   {{- with .Values.resources }}
   resources:
   {{- tpl (toYaml .) $ | nindent 4 }}
   {{- end }}
-  {{- with .Values.terminationGracePeriodSeconds }}
-  terminationGracePeriodSeconds: {{ . }}
+  {{- if hasKey .Values "terminationGracePeriodSeconds" }}
+  terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
   {{- end }}
   {{- with .Values.persistence }}
   persistence:

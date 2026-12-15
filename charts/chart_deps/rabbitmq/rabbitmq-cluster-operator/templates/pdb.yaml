@@ -1,0 +1,7 @@
+{{- range list .Values.clusterOperator .Values.msgTopologyOperator }}
+{{- $labels := include "rmqOperator.labels" (list $ .) | fromYaml }}
+{{- $pdb := deepCopy $.Values.pdb }}
+{{- $_ := set $pdb "name" .name }}
+{{- $_ := set $pdb "selectorLabels" (include "rmqOperator.selectorLabels" (list $ .) | fromYaml) }}
+{{- include "core.podDisruptionBudget" (list $ $labels $pdb) }}
+{{- end }}

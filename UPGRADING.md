@@ -1,5 +1,26 @@
 # Upgrade to 12.0.0-alpha
 
+## RabbitMQ operator migration
+
+Keep the release name and destination namespace unchanged. The new operator
+chart uses cert-manager for topology validation. Review the rendered diff
+before syncing. Cluster-scoped roles, bindings and the validating webhook
+now retain the full namespace suffix. Long names previously truncated by
+Bitnami can change. Check that the replacement bindings and webhook Service
+are ready before retiring obsolete resources. A stale webhook with
+`failurePolicy: Fail` can block topology changes.
+
+The topology container is now named `rabbitmq-messaging-topology-operator`.
+Update log filters or dashboards that select the previous container name.
+The operator chart takes its webhook Service, `certs` and `issuers` settings
+under `msgTopologyOperator`. Keep the Service port named `https`.
+
+The cluster chart selects Services in its own namespace by default.
+To retain cross-namespace discovery, set `serviceMonitor.namespaceSelector: any`.
+If multiple virtual hosts share a policy name, the Kubernetes resource names
+gain a virtual host prefix. Review those replacements before syncing.
+The policy names inside RabbitMQ stay unchanged.
+
 ## RabbitMQ Messaging Topology Operator Secret labels
 
 This release upgrades the Messaging Topology Operator from `1.18.2` to

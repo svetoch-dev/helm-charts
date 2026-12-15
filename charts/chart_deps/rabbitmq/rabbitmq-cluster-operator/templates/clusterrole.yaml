@@ -1,0 +1,25 @@
+{{- range $operator := list .Values.clusterOperator .Values.msgTopologyOperator }}
+{{- $labels := include "rmqOperator.labels" (list $ .) | fromYaml }}
+{{- $account := include "rmqOperator.serviceAccount" (list $ .) | fromYaml }}
+{{- $roleName := printf "%s-%s" $account.name $account.namespace }}
+{{- $role := dict "name" $roleName "serviceAccount" $account "rules" .rbac.clusterRole }}
+{{- include "core.clusterrole" (list $ $labels $role) }}
+{{- range $level := list "admin" "edit" "view" }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $roleName }}-{{ $level }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+    rbac.authorization.k8s.io/aggregate-to-{{ $level }}: "true"
+rules:
+  - apiGroups: [rabbitmq.com]
+    resources: {{ $operator.rbac.aggregateResources | toJson }}
+    {{- if eq $level "view" }}
+    verbs: [get, list, watch]
+    {{- else }}
+    verbs: [create, delete, deletecollection, get, list, patch, update, watch]
+    {{- end }}
+{{- end }}
+{{- end }}

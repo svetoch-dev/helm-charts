@@ -1,6 +1,18 @@
 # 12.0.0-alpha
 
 BreakingChanges:
+* `rabbitmq`:
+  * replace Bitnami `rabbitmq-cluster-operator` 4.4.37 -> 0.1.0 with a repository-managed chart for both controllers. Keep the existing enable flags.
+  * update `ghcr.io/rabbitmq/default-user-credential-updater` 1.0.19 -> 1.0.20 and pin its digest.
+  * move `rabbitmqImage` and `credentialUpdaterImage` under `rabbitmq-cluster-operator.clusterOperator`. Keep `rabbitmq-main.image` independent.
+  * require cert-manager for topology validation. Review Bitnami-specific overrides before upgrading. Use `rabbitmq-cluster-operator.podMonitor.enabled` for both controllers.
+  * keep the full namespace in cluster-scoped operator names. Check RBAC and validating webhook replacements before sync. Use the named HTTPS port and the Service name for webhook TLS.
+  * align operator permissions with the pinned upstream releases, correct the topology container name and resolve the ingress backend from the managed cluster.
+* `rabbitmq-cluster`:
+  * preserve zero replicas and termination grace periods. Use `prometheus-lib` 0.1.0 for namespace-local monitoring and apply Prometheus labels only to the ServiceMonitor.
+  * preserve regex patterns and qualify duplicate Policy resource names by virtual host.
+* `rabbitmq-users`:
+  * emit separate permissions for each user and virtual host. Validate cluster references and permissions.
 * `postgres`:
   * upgrade the Zalando Postgres Operator chart and CRDs v1.15.1 -> v2.0.3.
   * clear the default bucket for operator-managed logical backups.
