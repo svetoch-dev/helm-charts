@@ -49,3 +49,12 @@ Selector labels
 app.kubernetes.io/name: {{ include "rabbitmq.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/* An ingress can also point to a separately installed cluster. */}}
+{{- define "rabbitmq.mainService" -}}
+{{- with index .Subcharts "rabbitmq-main" -}}
+{{- include "rabbitmq-cluster.fullname" . -}}
+{{- else -}}
+{{- printf "%s-rabbitmq-main" .Release.Name | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end -}}

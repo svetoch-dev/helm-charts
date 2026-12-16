@@ -1,0 +1,11 @@
+{{- range $deployment := deepCopy (list .Values.clusterOperator .Values.msgTopologyOperator) }}
+{{- $_ := set $deployment "serviceAccountName" (default .name .serviceAccountName) }}
+{{- $_ := set $deployment "autoscaling" (default dict .autoscaling) }}
+{{- $labels := include "rmqOperator.labels" (list $ .) | fromYaml }}
+{{- $_ := set $deployment "selectorLabels" (include "rmqOperator.selectorLabels" (list $ .) | fromYaml) }}
+{{- $_ := set $deployment "podLabels" (merge (deepCopy $labels) .podLabels) }}
+{{- $_ := set $deployment "image" (include "rmqOperator.image" .image) }}
+{{- $affinity := include "rmqOperator.affinity" (list $ .) | fromYaml }}
+{{- $_ := set $deployment "affinity" (mergeOverwrite $affinity .affinity) }}
+{{- include "core.deployment" (list $ $labels $deployment) }}
+{{- end }}

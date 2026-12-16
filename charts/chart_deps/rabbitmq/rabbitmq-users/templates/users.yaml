@@ -1,17 +1,17 @@
-{{- range $user_name, $user_obj := .Values.users }}
-{{- if and $user_obj.enabled }}
+{{- range $name, $user := .Values.users }}
+{{- if $user.enabled }}
 ---
 apiVersion: rabbitmq.com/v1beta1
 kind: User
 metadata:
-  name: {{ $user_name }}
+  name: {{ $name | quote }}
+  labels:
+    {{- include "rabbitmq-users.labels" $ | nindent 4 }}
 spec:
-  {{- with $user_obj.tags }}
+  {{- with $user.tags }}
   tags:
-  {{- toYaml . | nindent 4 }}
+    {{- toYaml . | nindent 4 }}
   {{- end }}
-  rabbitmqClusterReference:
-    name: {{ tpl ($user_obj.cluster.name) $ }}
-    namespace: {{ $user_obj.cluster.namespace  | default $.Release.Namespace }}
+  {{- include "rabbitmq-users.clusterReference" (list $ $name) | nindent 2 }}
 {{- end }}
 {{- end }}

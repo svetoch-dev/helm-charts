@@ -1,0 +1,7 @@
+{{- with .Values.msgTopologyOperator }}
+{{- $labels := include "rmqOperator.labels" (list $ .) | fromYaml }}
+{{- $service := deepCopy .service }}
+{{- $_ := set $service "name" (tpl $service.name $.Subcharts.msgTopologyOperator) }}
+{{- $_ := set $service "selectorLabels" (include "rmqOperator.selectorLabels" (list $ .) | fromYaml) }}
+{{- include "core.service" (list $ $labels $service) }}
+{{- end }}

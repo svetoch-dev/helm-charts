@@ -1,32 +1,13 @@
-{{- $service_monitor := .Values.serviceMonitor -}}
-{{- if and $service_monitor.enabled $service_monitor.metric_families}}
----
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  name: {{ include "rabbitmq-cluster.fullname" . }}
-  labels:
-    {{- include "rabbitmq-cluster.labels" $ | nindent 4 }}
-    {{- toYaml $service_monitor.selector | nindent 4 }}
-spec:
-  endpoints:
-  - port: prometheus
-    scheme: http
-    {{- if $service_monitor.interval }}
-    interval: {{ $service_monitor.interval }}
-    {{- end }}
-    {{- if $service_monitor.scrapeTimeout }}
-    scrapeTimeout: {{ $service_monitor.scrapeTimeout }}
-    {{- end }}
-    path: /metrics/detailed
-    params:
-      family:
-      {{- range $service_monitor.metric_families }}
-        - {{ . }}
-      {{- end }}
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: {{ include "rabbitmq-cluster.fullname" . }}
-  namespaceSelector:
-    any: true
+{{- $monitor := deepCopy .Values.serviceMonitor }}
+{{- if and $monitor.enabled $monitor.metric_families }}
+{{- $name := include "rabbitmq-cluster.fullname" . }}
+{{- $labels := include "rabbitmq-cluster.labels" . | fromYaml }}
+{{- $selector := default dict .Values.prometheusSelector }}
+{{- $_ := set $monitor "labels" (merge (default dict $monitor.selector) $selector) }}
+{{- $_ := set $monitor "name" $name }}
+{{- $_ := set $monitor "selectorLabels" (dict "app.kubernetes.io/name" $name) }}
+{{- $endpoint := merge (pick $monitor "interval" "scrapeTimeout") $monitor.endpoint }}
+{{- $_ := set $endpoint "params" (dict "family" $monitor.metric_families) }}
+{{- $_ := set $monitor "endpoints" (list $endpoint) }}
+{{- include "prometheus.serviceMonitor" (list . $labels $monitor) }}
 {{- end }}

@@ -1,14 +1,12 @@
 users: {}
-#  chents:
+#  worker:
 #    enabled: true
 #    cluster:
-#      name: rmq
+#      name: example-rabbitmq-cluster
 #      namespace: rabbitmq
-#    tags:
-#      - policymaker
 #    vhosts:
-#      chents:
+#      orders:
 #        permissions:
-#          write: ".*"
-#          configure: ".*"
-#          read: ".*"
+#          write: "^orders$"
+#          configure: "^$"
+#          read: "^orders$"

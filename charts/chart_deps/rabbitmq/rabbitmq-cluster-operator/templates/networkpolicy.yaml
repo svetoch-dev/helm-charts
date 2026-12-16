@@ -1,0 +1,8 @@
+{{- range list .Values.clusterOperator .Values.msgTopologyOperator }}
+{{- $labels := include "rmqOperator.labels" (list $ .) | fromYaml }}
+{{- $policy := deepCopy $.Values.networkPolicy }}
+{{- $_ := set $policy "name" .name }}
+{{- $_ := set $policy "selectorLabels" $labels }}
+{{- $_ := set $policy "ingress" (include "rmqOperator.networkPolicyIngress" (list $ .) | fromYamlArray) }}
+{{- include "core.networkPolicy" (list $ $labels $policy) }}
+{{- end }}

@@ -1,29 +1,38 @@
-{{- if .Values.vhosts }}
-{{- range $vhost_name, $vhost_obj := .Values.vhosts }}
-{{- range $policy_name, $policy_obj := $vhost_obj.policies }}
+{{- /* Keep the original resource name for policies unique within the cluster. */}}
+{{- $counts := dict }}
+{{- range .Values.vhosts }}
+  {{- range $name, $_ := .policies }}
+    {{- $_ := set $counts $name (add1 (get $counts $name)) }}
+  {{- end }}
+{{- end }}
+{{- $resources := dict }}
+{{- range $vhostName, $vhost := .Values.vhosts }}
+{{- range $name, $policy := $vhost.policies }}
+{{- $resourceName := $name }}
+{{- if gt (get $counts $name) 1 }}
+  {{- $resourceName = printf "%s-%s" $vhostName $name }}
+{{- end }}
+{{- if hasKey $resources $resourceName }}
+  {{- fail (printf "duplicate Policy resource name %s" $resourceName) }}
+{{- end }}
+{{- $_ := set $resources $resourceName true }}
 ---
 apiVersion: rabbitmq.com/v1beta1
 kind: Policy
 metadata:
-  name: {{ $policy_name }}
+  name: {{ $resourceName | quote }}
   labels:
-{{- if $policy_obj.labels }}
-{{ toYaml $policy_obj.labels | indent 4 }}
-    {{- include "rabbitmq-cluster.labels" $ | nindent 4 }}
-{{- else }}
-    {{- include "rabbitmq-cluster.labels" $ | nindent 4 }}
-{{- end }}
+    {{- include "rabbitmq-cluster.resourceLabels" (list $ $policy.labels) | nindent 4 }}
 spec:
-  name: {{ $policy_name }}
-  vhost: {{ $vhost_name }}
-  pattern: {{ $policy_obj.pattern }}
-  applyTo: {{ $policy_obj.apply_to }}
-  {{- with $policy_obj.definition }}
-  definition:
-  {{- toYaml . | nindent 4 }}
+  name: {{ $name | quote }}
+  vhost: {{ $vhostName | quote }}
+  pattern: {{ required (printf "policy %s/%s requires pattern" $vhostName $name) $policy.pattern | quote }}
+  applyTo: {{ $policy.apply_to | default "all" | quote }}
+  {{- if not (kindIs "map" $policy.definition) }}
+  {{- fail (printf "policy %s/%s requires definition" $vhostName $name) }}
   {{- end }}
-  rabbitmqClusterReference:
-    name: {{ include "rabbitmq-cluster.fullname" $ }}
-{{- end }}
+  definition:
+    {{- toYaml $policy.definition | nindent 4 }}
+  {{- include "rabbitmq-cluster.reference" $ | nindent 2 }}
 {{- end }}
 {{- end }}

@@ -1,21 +1,13 @@
-{{- if .Values.vhosts }}
-{{- range $vhost_name, $vhost_obj := .Values.vhosts }}
+{{- range $name, $vhost := .Values.vhosts }}
 ---
 apiVersion: rabbitmq.com/v1beta1
 kind: Vhost
 metadata:
-  name: {{ $vhost_name }}
+  name: {{ $name | quote }}
   labels:
-{{- if $vhost_obj.labels }}
-{{ toYaml $vhost_obj.labels | indent 4 }}
-    {{- include "rabbitmq-cluster.labels" $ | nindent 4 }}
-{{- else }}
-    {{- include "rabbitmq-cluster.labels" $ | nindent 4 }}
-{{- end }}
+    {{- include "rabbitmq-cluster.resourceLabels" (list $ $vhost.labels) | nindent 4 }}
 spec:
-  defaultQueueType: {{ $vhost_obj.default_queue_type | default "classic" }}
-  name: {{ $vhost_name }}
-  rabbitmqClusterReference:
-    name: {{ include "rabbitmq-cluster.fullname" $ }}
+  defaultQueueType: {{ $vhost.default_queue_type | default "classic" | quote }}
+  name: {{ $name | quote }}
+  {{- include "rabbitmq-cluster.reference" $ | nindent 2 }}
 {{- end }}
-{{ end }}
