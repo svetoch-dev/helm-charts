@@ -7,12 +7,7 @@
 {{- end -}}
 
 {{- define "rmqOperator.topologyName" -}}
-{{- $name := printf "%s-rabbitmq-messaging-topology-operator" .Release.Name -}}
-{{- if gt (len $name) 63 -}}
-{{- printf "%s-topology" .Release.Name -}}
-{{- else -}}
-{{- $name -}}
-{{- end -}}
+{{- printf "%s-rabbitmq-msg-topology-operator" .Release.Name | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{- define "rmqOperator.webhook" -}}
